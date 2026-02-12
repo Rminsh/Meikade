@@ -95,7 +95,6 @@ struct ExploreView: View {
             .foregroundStyle(.accent.gradient)
     }
     
-    @MainActor
     var content: some View {
         List {
             ForEach(exploreSections, id: \.id) { section in
@@ -179,7 +178,6 @@ struct ExploreView: View {
         }
     }
     
-    @MainActor
     var emptyStateView: some View {
         Group {
             if !loading && exploreSections.isEmpty, let emptyState {

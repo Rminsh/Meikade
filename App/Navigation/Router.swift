@@ -41,7 +41,7 @@ extension Router {
     }
 }
     
-struct RouterView {
+struct RouterView: View {
     var link: String? = nil
     var title: String? = nil
     @State var loading: Bool = true
@@ -60,9 +60,7 @@ struct RouterView {
             return await Router.parse(link: link)
         }
     }
-}
-
-extension RouterView: View {
+    
     var body: some View {
         Group {
             switch route {
@@ -88,7 +86,6 @@ extension RouterView: View {
         }
     }
     
-    @MainActor
     var emptyState: some View {
         Group {
             if loading {

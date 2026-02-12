@@ -91,7 +91,6 @@ struct PoetsListView: View {
         }
     }
     
-    @MainActor
     var poetTypes: some View {
         Picker(selection: $selectedType) {
             ForEach(types, id: \.id) { type in
