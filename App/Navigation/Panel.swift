@@ -13,6 +13,7 @@ enum Panel: CaseIterable {
     case hafezDivination
 }
 
+@MainActor
 extension Panel {
     var title: LocalizedStringKey {
         switch self {
