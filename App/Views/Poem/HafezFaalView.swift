@@ -7,12 +7,10 @@
 
 import SwiftUI
 
-struct HafezFaalView {
+struct HafezFaalView: View {
     @State private var selectedPoem: Int? = nil
     @Namespace var container
-}
-
-extension HafezFaalView: View {
+    
     var body: some View {
         VStack(spacing: 0) {
             BookSelectorView(selectedPoem: $selectedPoem)
