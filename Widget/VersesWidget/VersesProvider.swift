@@ -9,13 +9,14 @@ import SwiftUI
 import WidgetKit
 import MuzeiSwiftAPI
 
-struct VersesEntry: TimelineEntry {
+struct VersesEntry: TimelineEntry, Sendable {
     let date: Date
     let poem: Poem?
     let image: UXImage?
 }
 
-struct VersesProvider: TimelineProvider {
+@MainActor
+struct VersesProvider: @MainActor TimelineProvider {
     func placeholder(in context: Context) -> VersesEntry {
         VersesEntry(
             date: Date(),
@@ -24,7 +25,7 @@ struct VersesProvider: TimelineProvider {
         )
     }
     
-    func getSnapshot(in context: Context, completion: @escaping (VersesEntry) -> ()) {
+    func getSnapshot(in context: Context, completion: @escaping @Sendable (VersesEntry) -> ()) {
         Task {
             let poem: Poem = await loadPoem(in: context)
             let image: UXImage? = await loadImage(in: context)
@@ -33,7 +34,7 @@ struct VersesProvider: TimelineProvider {
         }
     }
     
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VersesEntry>) -> ()) {
+    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<VersesEntry>) -> ()) {
         Task {
             let now: Date = Date()
             let nextUpdate: Date = now.addingTimeInterval(10800) /// 3 hour
