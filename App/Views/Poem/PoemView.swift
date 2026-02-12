@@ -70,89 +70,6 @@ struct PoemView: View {
         return result
     }
     
-    func getData() async {
-        switch poemType {
-        case .poem(let id):
-            await getPoem(id: id)
-        case .random:
-            await getRandomPoem()
-        default:
-            if verses.isEmpty {
-                emptyState = .poemEmpty
-            }
-        }
-    }
-    
-    func getPoem(id: Int) async {
-        DispatchQueue.main.async {
-            loading = true
-        }
-        
-        let service = MeikadeService()
-        do {
-            let poem = try await service.getPoem(
-                poemID: id,
-                verseLimit: 200,
-                verseOffset: 0
-            )
-            
-            DispatchQueue.main.async {
-                title = poem.poem.title
-                subtitle = poem.poet.name
-                verses = poem.verses
-                description = poem.poem.phrase ?? ""
-                
-                if poem.verses.isEmpty {
-                    emptyState = .poemEmpty
-                }
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        DispatchQueue.main.async {
-            loading = false
-        }
-    }
-    
-    func getRandomPoem() async {
-        DispatchQueue.main.async {
-            loading = true
-        }
-        
-        let service = MeikadeService()
-        do {
-            let poem = try await service.getRandomPoem(
-                verseLimit: 200,
-                verseOffset: 0
-            )
-            
-            DispatchQueue.main.async {
-                title = poem.poem.title
-                subtitle = poem.poet.name
-                verses = poem.verses
-                description = poem.poem.phrase ?? ""
-                
-                if poem.verses.isEmpty {
-                    emptyState = .poemEmpty
-                }
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        
-        DispatchQueue.main.async {
-            loading = false
-        }
-    }
-}
-
-extension PoemView {
     var body: some View {
         content
             .overlay {
@@ -315,6 +232,82 @@ extension PoemView {
                 ProgressView()
             }
         }
+    }
+}
+
+extension PoemView {
+    func getData() async {
+        switch poemType {
+        case .poem(let id):
+            await getPoem(id: id)
+        case .random:
+            await getRandomPoem()
+        default:
+            if verses.isEmpty {
+                emptyState = .poemEmpty
+            }
+        }
+    }
+    
+    func getPoem(id: Int) async {
+        loading = true
+        
+        let service = MeikadeService()
+        do {
+            let poem = try await service.getPoem(
+                poemID: id,
+                verseLimit: 200,
+                verseOffset: 0
+            )
+            
+            DispatchQueue.main.async {
+                title = poem.poem.title
+                subtitle = poem.poet.name
+                verses = poem.verses
+                description = poem.poem.phrase ?? ""
+                
+                if poem.verses.isEmpty {
+                    emptyState = .poemEmpty
+                }
+            }
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        
+        loading = false
+    }
+    
+    func getRandomPoem() async {
+        loading = true
+        
+        let service = MeikadeService()
+        do {
+            let poem = try await service.getRandomPoem(
+                verseLimit: 200,
+                verseOffset: 0
+            )
+            
+            DispatchQueue.main.async {
+                title = poem.poem.title
+                subtitle = poem.poet.name
+                verses = poem.verses
+                description = poem.poem.phrase ?? ""
+                
+                if poem.verses.isEmpty {
+                    emptyState = .poemEmpty
+                }
+            }
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        
+        loading = false
     }
 }
 
