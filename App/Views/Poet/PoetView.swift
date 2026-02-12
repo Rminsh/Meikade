@@ -8,8 +8,8 @@
 import NukeUI
 import SwiftUI
 
-struct PoetView {
-    var poetID: Int
+struct PoetView: View {
+    let poetID: Int
     
     @State var poet: Poet? = nil
     @State var categories: [Category] = []
@@ -18,51 +18,6 @@ struct PoetView {
     @State var loading: Bool = false
     @State var emptyState: EmptyState? = nil
     
-    func getPoet() async {
-        loading = true
-        
-        let service = MeikadeService()
-        do {
-            let poetResult = try await service.getPoet(poetID: poetID)
-            if poetResult.username != "" && poetResult.name != "" {
-                poet = poetResult
-                await getCategories()
-            } else {
-                emptyState = .poetEmpty
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        
-        loading = false
-    }
-    
-    func getCategories() async {
-        loading = true
-        
-        let service = MeikadeService()
-        do {
-            let result = try await service.getCategories(poetID: poetID, parentID: nil)
-            if !result.isEmpty {
-                categories = result
-            } else {
-                emptyState = .poetEmpty
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        
-        loading = false
-    }
-}
-
-extension PoetView: View {
     var body: some View {
         Form {
             if let poet {
@@ -169,7 +124,6 @@ extension PoetView: View {
         }
     }
     
-    @MainActor
     var emptyStateView: some View {
         Group {
             if !loading && poet == nil, let emptyState {
@@ -190,6 +144,51 @@ extension PoetView: View {
                 ProgressView()
             }
         }
+    }
+}
+
+extension PoetView {
+    func getPoet() async {
+        loading = true
+        
+        let service = MeikadeService()
+        do {
+            let poetResult = try await service.getPoet(poetID: poetID)
+            if poetResult.username != "" && poetResult.name != "" {
+                poet = poetResult
+                await getCategories()
+            } else {
+                emptyState = .poetEmpty
+            }
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        
+        loading = false
+    }
+    
+    func getCategories() async {
+        loading = true
+        
+        let service = MeikadeService()
+        do {
+            let result = try await service.getCategories(poetID: poetID, parentID: nil)
+            if !result.isEmpty {
+                categories = result
+            } else {
+                emptyState = .poetEmpty
+            }
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        
+        loading = false
     }
 }
 
