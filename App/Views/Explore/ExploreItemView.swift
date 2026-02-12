@@ -9,7 +9,7 @@ import NukeUI
 import SwiftUI
 
 struct ExploreItemView: View {
-    var item: ExploreSectionItem
+    let item: ExploreSectionItem
     
     var body: some View {
         HStack {
