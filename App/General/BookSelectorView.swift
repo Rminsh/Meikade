@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct BookSelectorView {
+struct BookSelectorView: View {
     @Binding var selectedPoem: Int?
     @State private var selectedPoemTemp: Int?
     
@@ -40,9 +40,7 @@ struct BookSelectorView {
     let maxPageCount: Int = 50
     let bookThickness: CGFloat = 10
     #endif
-}
     
-extension BookSelectorView: View {
     var body: some View {
         GeometryReader { proxy in
             #if os(watchOS)
