@@ -8,7 +8,7 @@
 import NukeUI
 import SwiftUI
 
-struct PoetsListView {
+struct PoetsListView: View {
     @State var types: [PoetType] = []
     @State var selectedType: Int? = nil
     
@@ -17,53 +17,6 @@ struct PoetsListView {
     @State var loading: Bool = false
     @State var emptyState: EmptyState? = nil
     
-    func getTypes() async {
-        loading = true
-        let service = MeikadeService()
-        do {
-            types = try await service.getPoetTypes()
-            selectedType = types.first?.id
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        loading = false
-    }
-    
-    func getPoets() async {
-        poets.removeAll()
-        loading = true
-        let service = MeikadeService()
-        do {
-            poets = try await service.getPoets(
-                limit: 100,
-                offset: 0,
-                typeID: selectedType ?? 0
-            ).sorted {
-                $0.title.localizedStandardCompare($1.title) == .orderedAscending
-            }
-            
-            if poets.isEmpty {
-                emptyState = .poetEmpty
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        loading = false
-    }
-    
-    func loadAll() async {
-        await getTypes()
-        await getPoets()
-    }
-}
-    
-extension PoetsListView: View {
     var body: some View {
         List {
             ForEach(poets, id: \.self) { poet in
@@ -168,7 +121,6 @@ extension PoetsListView: View {
         }
     }
     
-    @MainActor
     var emptyStateView: some View {
         Group {
             if !loading && poets.isEmpty , let emptyState {
@@ -189,6 +141,53 @@ extension PoetsListView: View {
                 ProgressView()
             }
         }
+    }
+}
+
+extension PoetsListView {
+    func getTypes() async {
+        loading = true
+        let service = MeikadeService()
+        do {
+            types = try await service.getPoetTypes()
+            selectedType = types.first?.id
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        loading = false
+    }
+    
+    func getPoets() async {
+        poets.removeAll()
+        loading = true
+        let service = MeikadeService()
+        do {
+            poets = try await service.getPoets(
+                limit: 100,
+                offset: 0,
+                typeID: selectedType ?? 0
+            ).sorted {
+                $0.title.localizedStandardCompare($1.title) == .orderedAscending
+            }
+            
+            if poets.isEmpty {
+                emptyState = .poetEmpty
+            }
+        } catch {
+            emptyState = .network(subtitle: error.localizedDescription)
+            #if DEBUG
+            print(error)
+            #endif
+        }
+        loading = false
+    }
+    
+    func loadAll() async {
+        await getTypes()
+        await getPoets()
     }
 }
 
