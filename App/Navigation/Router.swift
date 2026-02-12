@@ -75,7 +75,7 @@ extension RouterView: View {
             case .poem(let poemID):
                 PoemView(poemType: .poem(id: poemID))
             case .categories(let poetID, let parentID):
-                CatrgoriesListView(poetID: poetID, categoryID: parentID, title: title ?? "")
+                CategoriesListView(poetID: poetID, categoryID: parentID, title: title ?? "")
             default:
                 emptyState
             }
