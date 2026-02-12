@@ -8,10 +8,9 @@
 import SwiftUI
 
 struct EmptyStateView: View {
-    
-    var icon: String
-    var title: LocalizedStringKey
-    var description: LocalizedStringKey
+    let icon: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
     
     var showAction: Bool = true
     var actionTitle: LocalizedStringKey? = nil
