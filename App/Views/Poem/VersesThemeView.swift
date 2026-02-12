@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct VersesThemeView {
+struct VersesThemeView: View {
     @Environment(\.dismiss) var dismiss
     @AppStorage("versesFont") var versesFont: String = Fonts.vazirmatn.rawValue
     
@@ -24,9 +24,6 @@ struct VersesThemeView {
         GridItem(.flexible())
     ]
     #endif
-}
-
-extension VersesThemeView: View {
     
     var body: some View {
         #if os(watchOS)
