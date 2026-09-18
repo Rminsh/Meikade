@@ -5,7 +5,6 @@
 //  Created by Armin on 12/20/23.
 //
 
-import NukeUI
 import SwiftUI
 
 struct ExploreItemView: View {
@@ -13,17 +12,14 @@ struct ExploreItemView: View {
     
     var body: some View {
         HStack {
-            if item.image != "" {
-                LazyImage(url: URL(string: item.image)) { state in
-                    if let image = state.image {
-                        image
-                            .resizable()
-                    } else {
-                        Rectangle()
-                            .foregroundStyle(.secondary)
-                    }
+            if let itemImage = URL(string: item.image) {
+                AsyncImage(url: itemImage) { image in
+                    image
+                        .resizable()
+                } placeholder: {
+                    Rectangle()
+                        .foregroundStyle(.secondary)
                 }
-                .pipeline(.init(configuration: .withDataCache))
                 .aspectRatio(contentMode: .fit)
                 #if os(watchOS)
                 .frame(width: 42, height: 42)

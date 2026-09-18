@@ -5,7 +5,6 @@
 //  Created by Armin on 12/28/23.
 //
 
-import NukeUI
 import SwiftUI
 
 struct PoetView: View {
@@ -20,7 +19,8 @@ struct PoetView: View {
     
     var body: some View {
         Form {
-            if let poet {
+            if let poet,
+            let poetImage = URL(string: "https://meikade.com/offlines/thumbs/\(poetID).png") {
                 Section {
                     Group {
                         if poet.description != "" && poet.description != "null" {
@@ -55,21 +55,18 @@ struct PoetView: View {
                     #endif
                 } header: {
                     VStack {
-                        LazyImage(url: URL(string: "https://meikade.com/offlines/thumbs/\(poetID).png")) { state in
-                            if let image = state.image {
-                                image
-                                    .resizable()
-                            } else {
-                                Circle()
-                                    .foregroundStyle(.accent.gradient)
-                                    .overlay {
-                                        Image(systemName: "person.bust.fill")
-                                            .font(.largeTitle)
-                                            .foregroundStyle(.white)
-                                    }
-                            }
+                        AsyncImage(url: poetImage) { image in
+                            image
+                                .resizable()
+                        } placeholder: {
+                            Circle()
+                                .foregroundStyle(.accent.gradient)
+                                .overlay {
+                                    Image(systemName: "person.bust.fill")
+                                        .font(.largeTitle)
+                                        .foregroundStyle(.white)
+                                }
                         }
-                        .pipeline(.init(configuration: .withDataCache))
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 64, height: 64)
                         .clipShape(.circle)

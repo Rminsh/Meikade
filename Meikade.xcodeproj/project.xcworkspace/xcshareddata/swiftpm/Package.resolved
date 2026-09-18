@@ -1,5 +1,5 @@
 {
-  "originHash" : "c50ce563c43b4c0aaccb3b3fa216041e86d2cbd4c78884340939a5ed3363e68b",
+  "originHash" : "aec1ec85a8be5ee7ddc0a2ea215369908617cb974853156cd4fd9e437fb4f60f",
   "pins" : [
     {
       "identity" : "muzeiswiftapi",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "57297e4b3cf9eeefe8db9b8f896ce360bf438b5d",
         "version" : "1.0.0"
-      }
-    },
-    {
-      "identity" : "nuke",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/kean/Nuke/",
-      "state" : {
-        "revision" : "0ead44350d2737db384908569c012fe67c421e4d",
-        "version" : "12.8.0"
       }
     },
     {

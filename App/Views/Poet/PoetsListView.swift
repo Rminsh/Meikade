@@ -5,7 +5,6 @@
 //  Created by Armin on 12/27/23.
 //
 
-import NukeUI
 import SwiftUI
 
 struct PoetsListView: View {
@@ -20,22 +19,20 @@ struct PoetsListView: View {
     var body: some View {
         List {
             ForEach(poets, id: \.self) { poet in
-                if let poetID = poet.poetID {
+                if let poetID = poet.poetID,
+                   let poetImage = URL(string: "https://meikade.com/offlines/thumbs/\(poetID).png") {
                     NavigationLink {
                         PoetView(poetID: poetID)
                     } label: {
                         HStack {
                             if selectedType != 4 {
-                                LazyImage(url: URL(string: "https://meikade.com/offlines/thumbs/\(poetID).png")) { state in
-                                    if let image = state.image {
-                                        image
-                                            .resizable()
-                                    } else {
-                                        Rectangle()
-                                            .foregroundStyle(.secondary)
-                                    }
+                                AsyncImage(url: poetImage) { image in
+                                    image
+                                        .resizable()
+                                } placeholder: {
+                                    Rectangle()
+                                        .foregroundStyle(.secondary)
                                 }
-                                .pipeline(.init(configuration: .withDataCache))
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 42, height: 42)
                                 .clipShape(.circle)

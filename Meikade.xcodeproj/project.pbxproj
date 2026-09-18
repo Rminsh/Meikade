@@ -10,11 +10,6 @@
 		C660DD4F2B57094600CEAE55 /* MuzeiSwiftAPI in Frameworks */ = {isa = PBXBuildFile; productRef = C660DD4E2B57094600CEAE55 /* MuzeiSwiftAPI */; };
 		C67CCE642B4F377D002B358B /* RichTextKit in Frameworks */ = {isa = PBXBuildFile; productRef = C67CCE632B4F377D002B358B /* RichTextKit */; };
 		C68C0FAE2C43003C0098DC34 /* Meikade.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C68C0FA12C43003B0098DC34 /* Meikade.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		C69945EB2B334B26008D475F /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = C69945EA2B334B26008D475F /* Nuke */; };
-		C69945ED2B334B26008D475F /* NukeExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = C69945EC2B334B26008D475F /* NukeExtensions */; };
-		C69945EF2B334B26008D475F /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = C69945EE2B334B26008D475F /* NukeUI */; };
-		C6A5E5372C445468001A00C9 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = C6A5E5362C445468001A00C9 /* Nuke */; };
-		C6A5E5392C445468001A00C9 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = C6A5E5382C445468001A00C9 /* NukeUI */; };
 		C6A5E53B2C4454B3001A00C9 /* RichTextKit in Frameworks */ = {isa = PBXBuildFile; productRef = C6A5E53A2C4454B3001A00C9 /* RichTextKit */; };
 		C6D739F92B49CC3B00FC23DC /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C6D739F82B49CC3B00FC23DC /* WidgetKit.framework */; };
 		C6D739FB2B49CC3B00FC23DC /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C6D739FA2B49CC3B00FC23DC /* SwiftUI.framework */; };
@@ -125,8 +120,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C6A5E5372C445468001A00C9 /* Nuke in Frameworks */,
-				C6A5E5392C445468001A00C9 /* NukeUI in Frameworks */,
 				C6A5E53B2C4454B3001A00C9 /* RichTextKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -135,9 +128,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C69945EF2B334B26008D475F /* NukeUI in Frameworks */,
-				C69945EB2B334B26008D475F /* Nuke in Frameworks */,
-				C69945ED2B334B26008D475F /* NukeExtensions in Frameworks */,
 				C67CCE642B4F377D002B358B /* RichTextKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -219,8 +209,6 @@
 			);
 			name = "Watch App";
 			packageProductDependencies = (
-				C6A5E5362C445468001A00C9 /* Nuke */,
-				C6A5E5382C445468001A00C9 /* NukeUI */,
 				C6A5E53A2C4454B3001A00C9 /* RichTextKit */,
 			);
 			productName = "MeikadeWatch Watch App";
@@ -250,9 +238,6 @@
 			);
 			name = Meikade;
 			packageProductDependencies = (
-				C69945EA2B334B26008D475F /* Nuke */,
-				C69945EC2B334B26008D475F /* NukeExtensions */,
-				C69945EE2B334B26008D475F /* NukeUI */,
 				C67CCE632B4F377D002B358B /* RichTextKit */,
 			);
 			productName = Meikade;
@@ -315,7 +300,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1610;
-				LastUpgradeCheck = 2620;
+				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					C68C0FA02C43003B0098DC34 = {
 						CreatedOnToolsVersion = 16.0;
@@ -343,7 +328,6 @@
 			);
 			mainGroup = C69945B02B32E8CD008D475F;
 			packageReferences = (
-				C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */,
 				C67CCE622B4F377D002B358B /* XCRemoteSwiftPackageReference "RichTextKit" */,
 				C660DD4D2B57094600CEAE55 /* XCRemoteSwiftPackageReference "MuzeiSwiftAPI" */,
 			);
@@ -673,7 +657,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				XROS_DEPLOYMENT_TARGET = 1.0;
+				XROS_DEPLOYMENT_TARGET = "$(RECOMMENDED_XROS_DEPLOYMENT_TARGET)";
 			};
 			name = Debug;
 		};
@@ -718,7 +702,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				XROS_DEPLOYMENT_TARGET = 1.0;
+				XROS_DEPLOYMENT_TARGET = "$(RECOMMENDED_XROS_DEPLOYMENT_TARGET)";
 			};
 			name = Release;
 		};
@@ -915,14 +899,6 @@
 				minimumVersion = 1.1.1;
 			};
 		};
-		C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/kean/Nuke/";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 12.8.0;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -935,31 +911,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C67CCE622B4F377D002B358B /* XCRemoteSwiftPackageReference "RichTextKit" */;
 			productName = RichTextKit;
-		};
-		C69945EA2B334B26008D475F /* Nuke */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = Nuke;
-		};
-		C69945EC2B334B26008D475F /* NukeExtensions */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = NukeExtensions;
-		};
-		C69945EE2B334B26008D475F /* NukeUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = NukeUI;
-		};
-		C6A5E5362C445468001A00C9 /* Nuke */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = Nuke;
-		};
-		C6A5E5382C445468001A00C9 /* NukeUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C69945E92B334B26008D475F /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = NukeUI;
 		};
 		C6A5E53A2C4454B3001A00C9 /* RichTextKit */ = {
 			isa = XCSwiftPackageProductDependency;
