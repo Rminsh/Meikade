@@ -3,8 +3,8 @@
 </p>
 <h1 align="center">Meikade</h1>
 
-[![iOS 16.0+](https://img.shields.io/badge/iOS-16.0+-27ae60.svg)](https://developer.apple.com/ios/)
-[![macOS 13.0+](https://img.shields.io/badge/macOS-13.0+-2980b9.svg)](https://developer.apple.com/macos/)
+[![iOS 17.0+](https://img.shields.io/badge/iOS-17.0+-27ae60.svg)](https://developer.apple.com/ios/)
+[![macOS 14.0+](https://img.shields.io/badge/macOS-14.0+-2980b9.svg)](https://developer.apple.com/macos/)
 [![visionOS 1.0+](https://img.shields.io/badge/visionOS-1.0+-8e44ad.svg)](https://developer.apple.com/visionos/)
 ![License](https://img.shields.io/github/license/rminsh/meikade)
 

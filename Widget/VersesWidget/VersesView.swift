@@ -35,7 +35,7 @@ extension VersesView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 
                 HStack {
-                    Text(poem.poem.title)
+                    Text(poem.title)
                         .foregroundStyle(.secondary)
                         .font(.customFont(style: .caption2))
                         .lineLimit(1)
@@ -43,7 +43,7 @@ extension VersesView: View {
                     
                     Spacer()
                     
-                    Text(poem.poet.name)
+                    Text(poem.poetName)
                         .foregroundStyle(.secondary)
                         .font(.customFont(style: .caption2, weight: .bold))
                         .lineLimit(1)

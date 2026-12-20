@@ -8,53 +8,76 @@
 import SwiftUI
 
 struct PoemView: View {
-    
+
     var poemType: PoemType? = nil
-    
-    @State var title: String = ""
-    @State var subtitle: String = ""
-    @State var verses: [Verse] = []
-    @State var description: String = ""
-    
+
+    @State var poem: Poem? = nil
+    @State private var currentType: PoemType? = nil
+    @State private var related: [Poem] = []
+
     @State var loading: Bool = false
     @State var emptyState: EmptyState? = nil
-    
+
     @State var showVersesTheme: Bool = false
-    
+    @State private var analysisExpanded: Bool = false
+    @AppStorage("showVerseExplanations") private var showVerseExplanations: Bool = false
+
     @AppStorage("versesFont") var versesFont: String = Fonts.vazirmatn.rawValue
-    
-    var shareText: String {
-        if !verses.isEmpty {
-            let allVerses: [String] = verses.map({$0.text ?? ""})
-            let header: String = title + "\n" + subtitle + "\n\n"
-            let result: String = allVerses.joined(separator: "\n")
-            return header + result
-        } else {
-            return ""
-        }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
+
+    private var title: String { poem?.title ?? "" }
+    private var subtitle: String { poem?.poetName ?? "" }
+    private var verses: [Verse] { poem?.verses ?? [] }
+    private var phrase: String { poem?.phrase ?? "" }
+
+    private var isRandom: Bool {
+        if case .random = currentType ?? poemType { return true }
+        return false
     }
-    
+
+    private var showsExplainedVerses: Bool {
+        showVerseExplanations && poem?.hasVerseAnalyses == true
+    }
+
+    private var groupsReadingOptions: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .compact && isRandom && poem?.hasVerseAnalyses == true
+        #else
+        false
+        #endif
+    }
+
+    var shareText: String {
+        poem?.shareText ?? ""
+    }
+
     var isRTL: Bool {
         verses.first?.text?.isRTL ?? false
     }
-    
+
     var selectedFont: Fonts {
         Fonts.getValue(name: versesFont) ?? .vazirmatn
     }
-    
+
     var attributedVerses: NSAttributedString {
         let result = NSMutableAttributedString()
         for verse in verses {
             let paragraphStyle = NSMutableParagraphStyle()
             paragraphStyle.alignment = verse.nsPosition
             paragraphStyle.paragraphSpacing = 8
-            
+
             #if os(iOS)
-            let font = UXFont.custom(name: selectedFont, style: .body)
+            let font = verseFont(style: .body)
+            #elseif os(visionOS)
+            let font = verseFont(style: .title3)
             #else
             let font = UXFont.custom(name: selectedFont, style: .title3)
             #endif
-            
+
             let verseAttributedString = NSAttributedString(
                 string: verse.text ?? "",
                 attributes: [
@@ -66,10 +89,19 @@ struct PoemView: View {
             result.append(verseAttributedString)
             result.append(NSAttributedString(string: "\n"))
         }
-        
+
         return result
     }
-    
+
+    #if os(iOS) || os(visionOS)
+    private func verseFont(style: UIFont.TextStyle) -> UIFont {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+        return UIFont(name: selectedFont.rawValue, size: size * selectedFont.pointSize)
+            ?? .preferredFont(forTextStyle: style, compatibleWith: traits)
+    }
+    #endif
+
     var body: some View {
         content
             .overlay {
@@ -84,6 +116,17 @@ struct PoemView: View {
                         }
                     }
                 }
+
+                if poem?.hasVerseAnalyses == true, !groupsReadingOptions {
+                    ToolbarItem {
+                        verseExplanationsToggle
+                        #if os(macOS)
+                        .toggleStyle(.button)
+                        .help("Verse explanations")
+                        #endif
+                    }
+                }
+
                 #if os(watchOS)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: {showVersesTheme.toggle()}) {
@@ -91,37 +134,69 @@ struct PoemView: View {
                             .font(.customFont(style: .body))
                     }
                     .sheet(isPresented: $showVersesTheme) {
-                        VersesThemeView()
+                        VersesThemeView(sample: verses.first?.text)
                     }
                 }
                 #else
                 ToolbarItem {
-                    Button(action: {showVersesTheme.toggle()}) {
-                        Label("Theme", systemImage: "textformat.alt")
+                    Group {
+                        if groupsReadingOptions {
+                            Menu {
+                                verseExplanationsToggle
+                                Button {
+                                    showVersesTheme = true
+                                } label: {
+                                    Label("Theme", systemImage: "textformat.alt")
+                                }
+                            } label: {
+                                Label("Reading options", systemImage: "textformat.alt")
+                            }
+                        } else {
+                            Button(action: {showVersesTheme.toggle()}) {
+                                Label("Theme", systemImage: "textformat.alt")
+                            }
+                        }
                     }
                     .popover(isPresented: $showVersesTheme) {
-                        VersesThemeView()
-                            .presentationDetents([.fraction(0.35), .medium])
+                        VersesThemeView(sample: verses.first?.text)
+                            .presentationDetents([.medium, .large])
+                            .presentationDragIndicator(.visible)
                     }
                 }
                 #endif
-                
+
+                if isRandom {
+                    ToolbarItem {
+                        Button {
+                            show(currentType ?? poemType ?? .random())
+                        } label: {
+                            Label("Another random poem", systemImage: "shuffle")
+                        }
+                        .disabled(loading)
+                        #if os(macOS)
+                        .help("Another random poem")
+                        #endif
+                    }
+                }
+
                 #if os(iOS)
                 ToolbarItem(placement: .principal) {
                     VStack {
                         Text(subtitle)
                             .font(.customFont(style: .subheadline))
-                        
+
                         Text(title)
                             .font(.customFont(style: .headline, weight: .bold))
                     }
+                    .lineLimit(1)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
                 #elseif os(visionOS)
                 ToolbarItem(placement: .principal) {
                     VStack(alignment: .leading) {
                         Text(subtitle)
                             .font(.customFont(style: .subheadline))
-                        
+
                         Text(title)
                             .font(.customFont(style: .headline, weight: .bold))
                     }
@@ -135,22 +210,41 @@ struct PoemView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .task {
-                await getData()
+                if poem == nil {
+                    await getData()
+                }
+            }
+            .task(id: poem?.id) {
+                await getRelated()
             }
     }
-    
+
+    private var verseExplanationsToggle: some View {
+        Toggle(isOn: $showVerseExplanations.animation()) {
+            Label("Verse explanations", systemImage: "text.bubble")
+        }
+    }
+
     var content: some View {
         List {
-            poemVerses
+            if showsExplainedVerses {
+                explainedVerses
+            } else {
+                poemVerses
+            }
+            poemNavigation
+            poemAnalysis
             poemDescription
+            relatedPoems
         }
+        .id(poem?.id)
         #if os(watchOS)
         .listStyle(.elliptical)
         #else
         .listStyle(.plain)
         #endif
     }
-    
+
     var poemVerses: some View {
         Group {
             #if os(macOS) || os(watchOS)
@@ -193,12 +287,90 @@ struct PoemView: View {
         #endif
         .listRowInsets(.init())
     }
-    
+
+    var explainedVerses: some View {
+        ForEach(poem?.stanzas ?? []) { stanza in
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(spacing: 4) {
+                    ForEach(stanza.verses) { verse in
+                        Text(verse.text ?? "")
+                            .font(.customFont(name: selectedFont, style: verseTextStyle))
+                            .frame(maxWidth: .infinity, alignment: verse.alignment)
+                    }
+                }
+                .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
+
+                if let analysis = stanza.analysis {
+                    Text(analysis)
+                        .font(.customFont(style: .footnote))
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 10)
+                        .overlay(alignment: .leading) {
+                            Capsule()
+                                .fill(.accent.opacity(0.6))
+                                .frame(width: 3)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            #if !os(watchOS)
+            .textSelection(.enabled)
+            #endif
+            .padding(.vertical, 6)
+            .frame(maxWidth: 650)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var verseTextStyle: UXFont.TextStyle {
+        #if os(iOS) || os(watchOS)
+        .body
+        #else
+        .title3
+        #endif
+    }
+
+    @ViewBuilder
+    var poemAnalysis: some View {
+        if let analysis = poem?.analysis {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(analysis)
+                        .font(.customFont(style: .body))
+                        .lineLimit(analysisExpanded ? nil : 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        #if !os(watchOS)
+                        .textSelection(.enabled)
+                        #endif
+
+                    Button {
+                        withAnimation {
+                            analysisExpanded.toggle()
+                        }
+                    } label: {
+                        Text(analysisExpanded ? "Less" : "More")
+                            .font(.customFont(style: .footnote, weight: .semibold))
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .frame(maxWidth: 650)
+                .frame(maxWidth: .infinity)
+            } header: {
+                Label("About this poem", systemImage: "sparkles")
+                    .font(.customFont(style: .body))
+            }
+            #if !os(watchOS)
+            .listSectionSeparator(.hidden, edges: .bottom)
+            .padding(.horizontal)
+            #endif
+        }
+    }
+
     var poemDescription: some View {
         Group {
-            if description != "" {
+            if !phrase.isEmpty {
                 Section {
-                    Text(description)
+                    Text(phrase)
                         .font(.customFont(style: .body))
                         .frame(maxWidth: 650)
                         .frame(maxWidth: .infinity)
@@ -211,6 +383,66 @@ struct PoemView: View {
                 .padding(.horizontal)
                 #endif
             }
+        }
+    }
+
+    @ViewBuilder
+    var relatedPoems: some View {
+        if !related.isEmpty {
+            Section {
+                ForEach(related) { item in
+                    NavigationLink {
+                        PoemView(poemType: .poem(id: item.id))
+                    } label: {
+                        PoemRow(
+                            title: item.title,
+                            excerpt: item.verses.first?.text ?? "",
+                            caption: item.poetName
+                        )
+                    }
+                }
+            } header: {
+                Text("Related poems")
+                    .font(.customFont(style: .body))
+            }
+            #if !os(watchOS)
+            .padding(.horizontal)
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var poemNavigation: some View {
+        if poem?.previousID != nil || poem?.nextID != nil {
+            HStack(spacing: 12) {
+                Button {
+                    if let id = poem?.previousID { show(.poem(id: id)) }
+                } label: {
+                    Label("Previous poem", systemImage: "chevron.backward")
+                        .frame(maxWidth: .infinity)
+                }
+                .disabled(poem?.previousID == nil || loading)
+                
+                Button {
+                    if let id = poem?.nextID { show(.poem(id: id)) }
+                } label: {
+                    Label("Next poem", systemImage: "chevron.forward")
+                        .labelStyle(TrailingIconLabelStyle())
+                        .frame(maxWidth: .infinity)
+                }
+                .disabled(poem?.nextID == nil || loading)
+            }
+            .font(.customFont(style: .subheadline, weight: .semibold))
+            .buttonStyle(.bordered)
+            #if os(watchOS)
+            .labelStyle(.iconOnly)
+            #else
+            .frame(maxWidth: 650)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal)
+            .listRowSeparator(.hidden)
+            #endif
+            .padding(.vertical, 8)
         }
     }
     
@@ -237,38 +469,35 @@ struct PoemView: View {
 
 extension PoemView {
     func getData() async {
-        switch poemType {
+        switch currentType ?? poemType {
         case .poem(let id):
-            await getPoem(id: id)
-        case .random:
-            await getRandomPoem()
-        default:
+            await load { try await $0.getPoem(id: id) }
+        case .random(let poetID):
+            await load { try await $0.getRandomPoem(poetID: poetID, withAllVerses: true) }
+        case nil:
             if verses.isEmpty {
                 emptyState = .poemEmpty
             }
         }
     }
-    
-    func getPoem(id: Int) async {
+
+    private func show(_ type: PoemType) {
+        currentType = type
+        analysisExpanded = false
+        Task {
+            await getData()
+        }
+    }
+
+    private func load(_ fetch: (MeikadeService) async throws -> Poem) async {
         loading = true
-        
-        let service = MeikadeService()
+        emptyState = nil
+
         do {
-            let poem = try await service.getPoem(
-                poemID: id,
-                verseLimit: 200,
-                verseOffset: 0
-            )
-            
-            DispatchQueue.main.async {
-                title = poem.poem.title
-                subtitle = poem.poet.name
-                verses = poem.verses
-                description = poem.poem.phrase ?? ""
-                
-                if poem.verses.isEmpty {
-                    emptyState = .poemEmpty
-                }
+            let result = try await fetch(MeikadeService())
+            poem = result
+            if result.verses.isEmpty {
+                emptyState = .poemEmpty
             }
         } catch {
             emptyState = .network(subtitle: error.localizedDescription)
@@ -276,49 +505,36 @@ extension PoemView {
             print(error)
             #endif
         }
-        
+
         loading = false
     }
-    
-    func getRandomPoem() async {
-        loading = true
-        
-        let service = MeikadeService()
+
+    private func getRelated() async {
+        related = []
+        guard let id = poem?.id, poemType != nil else { return }
         do {
-            let poem = try await service.getRandomPoem(
-                verseLimit: 200,
-                verseOffset: 0
-            )
-            
-            DispatchQueue.main.async {
-                title = poem.poem.title
-                subtitle = poem.poet.name
-                verses = poem.verses
-                description = poem.poem.phrase ?? ""
-                
-                if poem.verses.isEmpty {
-                    emptyState = .poemEmpty
-                }
-            }
+            related = try await MeikadeService().getRelatedPoems(poemID: id, limit: 10)
         } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
             #if DEBUG
             print(error)
             #endif
         }
-        
-        loading = false
+    }
+}
+
+private struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.title
+            configuration.icon
+        }
     }
 }
 
 #Preview {
     NavigationStack {
-        PoemView(
-            title: "غزل شماره ۷۱",
-            subtitle: "حافظ",
-            verses: Verse.preview,
-            description: "از سخن یاوه گویان ناراحت نشو تو همان راه راست را برو چون به نتیجه ی کارت اعتقاد داری. از استهزائ حریفان و ب خردان ناراحت نشو چون یکرنگ هستی و کبر و غرور هم نداری. در بارگاه حق تعالی مورد عنایت قرار می گیری.روی حمایت و دلسوزی بستگان هم حساب نکن."
-        )
+        PoemView(poem: .preview)
     }
+    .environment(\.locale, .init(identifier: "fa"))
     .environment(\.layoutDirection, .rightToLeft)
 }

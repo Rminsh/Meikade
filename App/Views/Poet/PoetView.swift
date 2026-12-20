@@ -11,7 +11,6 @@ struct PoetView: View {
     let poetID: Int
     
     @State var poet: Poet? = nil
-    @State var categories: [Category] = []
     @State var descriptionExpanded: Bool = false
     
     @State var loading: Bool = false
@@ -19,13 +18,12 @@ struct PoetView: View {
     
     var body: some View {
         Form {
-            if let poet,
-            let poetImage = URL(string: "https://meikade.com/offlines/thumbs/\(poetID).png") {
+            if let poet {
                 Section {
                     Group {
-                        if poet.description != "" && poet.description != "null" {
+                        if !poet.about.isEmpty && poet.about != "null" {
                             VStack(spacing: 5) {
-                                Text(poet.description)
+                                Text(poet.about)
                                     #if os(watchOS)
                                     .font(.customFont(style: .callout))
                                     .lineLimit(descriptionExpanded ? nil : 2)
@@ -33,7 +31,7 @@ struct PoetView: View {
                                     .font(.customFont(style: .body))
                                     .lineLimit(descriptionExpanded ? nil : 3)
                                     #endif
-                                    .environment(\.layoutDirection, poet.description.isRTL ? .rightToLeft : .leftToRight)
+                                    .environment(\.layoutDirection, poet.about.isRTL ? .rightToLeft : .leftToRight)
                                 
                                 Button {
                                     withAnimation {
@@ -55,7 +53,7 @@ struct PoetView: View {
                     #endif
                 } header: {
                     VStack {
-                        AsyncImage(url: poetImage) { image in
+                        AsyncImage(url: poet.imageURL) { image in
                             image
                                 .resizable()
                         } placeholder: {
@@ -85,18 +83,16 @@ struct PoetView: View {
                 }
                 
                 Section {
-                    ForEach(categories, id: \.self) { category in
-                        if !category.isUnlisted {
-                            NavigationLink {
-                                RouterView(
-                                    link: category.link,
-                                    title: category.title
-                                )
-                            } label: {
-                                Text(category.title)
-                                    .font(.customFont(style: .body))
-                                    .padding(2)
-                            }
+                    ForEach(poet.books) { book in
+                        NavigationLink {
+                            RouterView(
+                                link: book.link,
+                                title: book.title
+                            )
+                        } label: {
+                            Text(book.title)
+                                .font(.customFont(style: .body))
+                                .padding(2)
                         }
                     }
                 }
@@ -115,7 +111,7 @@ struct PoetView: View {
             emptyStateView
         }
         .task {
-            if poet == nil || categories.isEmpty {
+            if poet == nil {
                 await getPoet()
             }
         }
@@ -147,36 +143,15 @@ struct PoetView: View {
 extension PoetView {
     func getPoet() async {
         loading = true
+        emptyState = nil
         
         let service = MeikadeService()
         do {
-            let poetResult = try await service.getPoet(poetID: poetID)
-            if poetResult.username != "" && poetResult.name != "" {
-                poet = poetResult
-                await getCategories()
-            } else {
+            let result = try await service.getPoet(id: poetID)
+            if result.name.isEmpty {
                 emptyState = .poetEmpty
-            }
-        } catch {
-            emptyState = .network(subtitle: error.localizedDescription)
-            #if DEBUG
-            print(error)
-            #endif
-        }
-        
-        loading = false
-    }
-    
-    func getCategories() async {
-        loading = true
-        
-        let service = MeikadeService()
-        do {
-            let result = try await service.getCategories(poetID: poetID, parentID: nil)
-            if !result.isEmpty {
-                categories = result
             } else {
-                emptyState = .poetEmpty
+                poet = result
             }
         } catch {
             emptyState = .network(subtitle: error.localizedDescription)

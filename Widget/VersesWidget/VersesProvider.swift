@@ -54,7 +54,10 @@ struct VersesProvider: @MainActor TimelineProvider {
         }
         
         do {
-            return try await service.getRandomPoem(verseLimit: 2, verseOffset: 0, poetID: 2)
+            var poem = try await service.getRandomPoem(poetID: 2, withAllVerses: false)
+            poem.verses = Array(poem.verses.prefix(2))
+            Poem.cachePoem(poem)
+            return poem
         } catch {
             return Poem.loadCachedPoem() ?? Poem.placeholder
         }

@@ -11,6 +11,16 @@
         }
       }
     },
+    "About this poem" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شرح شعر"
+          }
+        }
+      }
+    },
     "All Poets" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28,6 +38,16 @@
         }
       }
     },
+    "Another random poem" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شعر اتفاقی دیگر"
+          }
+        }
+      }
+    },
     "Bad Request" : {
       "localizations" : {
         "fa" : {
@@ -38,13 +58,22 @@
         }
       }
     },
-    "Classic" : {
-      "extractionState" : "manual",
+    "Behdad" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سنتی"
+            "value" : "بهداد"
+          }
+        }
+      }
+    },
+    "Check the spelling or try another word." : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "املای واژه را بررسی کنید یا واژه‌ی دیگری را جستجو کنید."
           }
         }
       }
@@ -60,13 +89,12 @@
         }
       }
     },
-    "English" : {
-      "extractionState" : "manual",
+    "Dima Shekasteh" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انگلیسی"
+            "value" : "دیما شکسته"
           }
         }
       }
@@ -81,12 +109,28 @@
         }
       }
     },
-    "Font / قلم" : {
+    "Featured poets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Featured poets"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اهل قلم و هنرمندان برتر"
+          }
+        }
+      }
+    },
+    "Find a poet, or a poem by a word in it." : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "شاعری را پیدا کنید، یا شعری را با واژه‌ای از آن."
           }
         }
       }
@@ -118,6 +162,32 @@
         }
       }
     },
+    "List is empty" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فهرست خالی است"
+          }
+        }
+      }
+    },
+    "Main menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main menu"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منوی اصلی"
+          }
+        }
+      }
+    },
     "Make a wish and tap for a sign" : {
       "localizations" : {
         "fa" : {
@@ -138,12 +208,54 @@
         }
       }
     },
+    "Mikhak" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میخک"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیشتر"
+          }
+        }
+      }
+    },
+    "Most viewed books" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most viewed books"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پربازدیدترین دفترها"
+          }
+        }
+      }
+    },
+    "Most viewed poems" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most viewed poems"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پربیننده‌ترین آثار"
           }
         }
       }
@@ -159,13 +271,22 @@
         }
       }
     },
-    "New Age" : {
-      "extractionState" : "manual",
+    "Next poem" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معاصر"
+            "value" : "شعر بعدی"
+          }
+        }
+      }
+    },
+    "No results for “%@”" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتیجه‌ای برای «%@» پیدا نشد"
           }
         }
       }
@@ -220,6 +341,26 @@
         }
       }
     },
+    "Poems" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شعرها"
+          }
+        }
+      }
+    },
+    "Poems and poets" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شعر یا شاعر"
+          }
+        }
+      }
+    },
     "Poet not found" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -231,22 +372,22 @@
         }
       }
     },
-    "Poet Types" : {
-      "localizations" : {
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نوع شاعر"
-          }
-        }
-      }
-    },
     "Poets" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "شاعران"
+          }
+        }
+      }
+    },
+    "Previous poem" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شعر قبلی"
           }
         }
       }
@@ -264,6 +405,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شعر اتفاقی"
+          }
+        }
+      }
+    },
+    "Reading options" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات خواندن"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازخوانی"
+          }
+        }
+      }
+    },
+    "Related poems" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شعرهای مرتبط"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جستجو"
+          }
+        }
+      }
+    },
+    "Search Meikade" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جستجو در می‌کده"
+          }
+        }
+      }
+    },
+    "Search poets" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جستجوی شاعر"
           }
         }
       }
@@ -289,12 +496,64 @@
         }
       }
     },
+    "Shekasteh" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شکسته"
+          }
+        }
+      }
+    },
+    "Tanha" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنها"
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تم"
+          }
+        }
+      }
+    },
+    "Top rated books" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top rated books"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برترین دفترهای شعر"
+          }
+        }
+      }
+    },
+    "Top rated poems" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top rated poems"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محبوب‌ترین سروده‌ها"
           }
         }
       }
@@ -320,13 +579,32 @@
         }
       }
     },
-    "Users" : {
-      "extractionState" : "manual",
+    "Vazirmatn" : {
       "localizations" : {
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کاربران"
+            "value" : "وزیرمتن"
+          }
+        }
+      }
+    },
+    "Verse explanations" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شرح بیت‌ها"
+          }
+        }
+      }
+    },
+    "Verse font" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قلم شعر"
           }
         }
       }

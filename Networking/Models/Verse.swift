@@ -7,31 +7,26 @@
 
 import Foundation
 
-public struct Verse: Codable, Sendable {
-    let id = UUID()
+struct Verse: Codable, Hashable, Identifiable, Sendable {
+    let id: Int
     let verseOrder: Int
     let position: Int
     let text: String?
+    let analysis: String?
     
-    enum CodingKeys: String, CodingKey {
-        case verseOrder = "vorder"
-        case position
-        case text
-    }
-    
-    public init(
+    init(
+        id: Int? = nil,
         verseOrder: Int,
         position: Int,
-        text: String?
+        text: String?,
+        analysis: String? = nil
     ) {
+        self.id = id ?? verseOrder
         self.verseOrder = verseOrder
         self.position = position
         self.text = text ?? ""
+        self.analysis = analysis
     }
-}
-
-struct VersesResponse: Codable {
-    let result: [Verse]
 }
 
 extension Verse {

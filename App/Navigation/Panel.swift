@@ -11,6 +11,7 @@ enum Panel: CaseIterable {
     case explore
     case poets
     case hafezDivination
+    case search
 }
 
 @MainActor
@@ -23,6 +24,8 @@ extension Panel {
             return "Poets"
         case .hafezDivination:
             return "Hafez Divination"
+        case .search:
+            return "Search"
         }
     }
     
@@ -34,6 +37,8 @@ extension Panel {
             return "person.bust"
         case .hafezDivination:
             return "text.book.closed"
+        case .search:
+            return "magnifyingglass"
         }
     }
     
@@ -48,6 +53,10 @@ extension Panel {
         case .hafezDivination:
             NavigationStack {
                 HafezFaalView()
+            }
+        case .search:
+            NavigationStack {
+                SearchView()
             }
         }
     }

@@ -8,33 +8,41 @@
 import SwiftUI
 import RegexBuilder
 
-enum Router {
-    case poetTypes
-    case allPoets(typeID: Int)
+enum Router: Equatable {
+    case allPoets
     case poet(poetID: Int)
-    
-    case category(categoryID: Int)
-    case categories(poetID: Int, parentID: Int)
-    
+    case book(bookID: Int)
     case poem(poemID: Int)
     case randomPoem
     case hafizFaal
-    case verses(poemID: Int)
 }
 
 extension Router {
-    /// poemRegex = /page\:\/poet\?id\=(\d+).+poemId\=(\d+)/
-    /// onlineList = /popup\:\/lists\/online\?listId\=(\d+)/
-    /// categoriesRegex = /page\:\/poet\?id\=(\d+).+catId\=(\d+)/
+    static let hafezFaalBookID = 10001
     
-    static func parse(link: String) async -> Router? {
+    static func route(for link: String) -> Router? {
+        switch link {
+        case "page:/poets":
+            return .allPoets
+        case "page:/poem/random":
+            return .randomPoem
+        case "page:/poem/hafiz_faal":
+            return .hafizFaal
+        default:
+            return parse(link: link)
+        }
+    }
+    
+    static func parse(link: String) -> Router? {
         if let result = link.wholeMatch(of: /page\:\/poet\?id\=(\d+).+poemId\=(\d+)/),
            let poemID = Int(result.2) {
             return .poem(poemID: poemID)
         } else if let result = link.wholeMatch(of: /page\:\/poet\?id\=(\d+).+catId\=(\d+)/),
-                  let poetID = Int(result.1),
-                  let catID = Int(result.2) {
-            return .categories(poetID: poetID, parentID: catID)
+                  let bookID = Int(result.2) {
+            return bookID == hafezFaalBookID ? .hafizFaal : .book(bookID: bookID)
+        } else if let result = link.wholeMatch(of: /page\:\/poet\?id\=(\d+)/),
+                  let poetID = Int(result.1) {
+            return .poet(poetID: poetID)
         } else {
             return nil
         }
@@ -47,20 +55,6 @@ struct RouterView: View {
     @State var loading: Bool = true
     @State var route: Router? = nil
     
-    func getRoute(link: String) async -> Router? {
-        switch link {
-        case "page:/poets":
-            return .allPoets(typeID: 0)
-        case "page:/poem/random":
-            return .randomPoem
-        case "page:/poem/hafiz_faal",
-             "page:/poet?id=2\u{0026}catId=10001":
-            return .hafizFaal
-        default:
-            return await Router.parse(link: link)
-        }
-    }
-    
     var body: some View {
         Group {
             switch route {
@@ -72,15 +66,17 @@ struct RouterView: View {
                 HafezFaalView()
             case .poem(let poemID):
                 PoemView(poemType: .poem(id: poemID))
-            case .categories(let poetID, let parentID):
-                CategoriesListView(poetID: poetID, categoryID: parentID, title: title ?? "")
-            default:
+            case .poet(let poetID):
+                PoetView(poetID: poetID)
+            case .book(let bookID):
+                BookView(bookID: bookID, title: title ?? "")
+            case nil:
                 emptyState
             }
         }
         .task {
             if let link {
-                route = await getRoute(link: link)
+                route = Router.route(for: link)
             }
             loading = false
         }

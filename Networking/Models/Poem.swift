@@ -7,23 +7,68 @@
 
 import Foundation
 
-struct Poem: Codable, Sendable {
-    let poem: PoemDetail
-    let poet: Poet
-    let verses: [Verse]
+struct Poem: Codable, Hashable, Identifiable, Sendable {
+    let id: Int
+    let title: String
+    let poetID: Int?
+    let poetName: String
+    let poetImage: String
+    let bookID: Int?
+    let bookTitle: String
+    let phrase: String
+    let analysis: String?
+    var verses: [Verse]
+    let previousID: Int?
+    let nextID: Int?
+
+    var link: String {
+        "page:/poet?id=\(poetID ?? 0)&poemId=\(id)"
+    }
+
+    var shareText: String {
+        guard !verses.isEmpty else { return "" }
+        let header = [title, poetName].filter { !$0.isEmpty }.joined(separator: "\n")
+        let body = verses.compactMap(\.text).joined(separator: "\n")
+        return header + "\n\n" + body
+    }
+
+    var hasVerseAnalyses: Bool {
+        verses.contains { $0.analysis != nil }
+    }
+
+    var stanzas: [Stanza] {
+        var result: [Stanza] = []
+        for verse in verses {
+            if verse.position == 1, let last = result.indices.last {
+                result[last].verses.append(verse)
+            } else {
+                result.append(Stanza(verses: [verse]))
+            }
+        }
+        return result
+    }
+}
+
+struct Stanza: Identifiable, Hashable, Sendable {
+    var verses: [Verse]
+
+    var id: Int {
+        verses.first?.id ?? 0
+    }
+
+    var analysis: String? {
+        verses.lazy.compactMap(\.analysis).first
+    }
 }
 
 extension Poem {
-    private static let poemKey = "cachedPoemKey"
-    
+    private static let poemKey = "cachedPoemV4Key"
+
     static func loadCachedPoem() -> Poem? {
-        if let data = UserDefaults.standard.data(forKey: poemKey),
-           let cachedPoem = try? JSONDecoder().decode(Poem.self, from: data) {
-            return cachedPoem
-        }
-        return nil
+        guard let data = UserDefaults.standard.data(forKey: poemKey) else { return nil }
+        return try? JSONDecoder().decode(Poem.self, from: data)
     }
-    
+
     static func cachePoem(_ poem: Poem?) {
         if let poem, let data = try? JSONEncoder().encode(poem) {
             UserDefaults.standard.set(data, forKey: poemKey)
@@ -34,70 +79,41 @@ extension Poem {
 }
 
 extension Poem {
-    static let placeholder: Poem = .init(
-        poem: .init(
-            id: 1,
-            poetID: nil,
-            categoryID: nil,
-            title: "غزل شمارهٔ ۳۱۳",
-            phrase: nil,
-            views: 0
-        ),
-        poet: .init(
-            id: 0,
-            username: "حافظ",
-            name: "حافظ",
-            description: "",
-            image: "",
-            wikipedia: "",
-            color: "",
-            views: 0,
-            types: nil,
-            categories: nil
-        ),
+    static let placeholder = Poem(
+        id: 2442,
+        title: "غزل شمارهٔ ۳۱۳",
+        poetID: 2,
+        poetName: "حافظ",
+        poetImage: "",
+        bookID: 24,
+        bookTitle: "غزلیات",
+        phrase: "",
+        analysis: nil,
         verses: [
-            .init(
-                verseOrder: 1,
-                position: 0,
-                text: "بازآی ساقیا که هواخواه خدمتم"
-            ),
-            .init(
-                verseOrder: 2,
-                position: 1,
-                text: "مشتاق بندگی و دعاگوی دولتم"
-            )
-        ]
+            Verse(verseOrder: 1, position: 0, text: "بازآی ساقیا که هواخواه خدمتم"),
+            Verse(verseOrder: 2, position: 1, text: "مشتاق بندگی و دعاگوی دولتم")
+        ],
+        previousID: nil,
+        nextID: nil
+    )
+
+    static let preview = Poem(
+        id: 2200,
+        title: "غزل شماره ۷۱",
+        poetID: 2,
+        poetName: "حافظ",
+        poetImage: "",
+        bookID: 24,
+        bookTitle: "غزلیات",
+        phrase: "از سخن یاوه گویان ناراحت نشو تو همان راه راست را برو چون به نتیجه ی کارت اعتقاد داری.",
+        analysis: "حافظ در این غزل از ریاکاری زاهدان ظاهرپرست سخن می‌گوید و راه رندان را می‌ستاید.",
+        verses: Verse.preview,
+        previousID: 2199,
+        nextID: 2201
     )
 }
 
-// MARK: - PoemDetail
-struct PoemDetail: Codable, Sendable {
-    let id: Int
-    let poetID: Int?
-    let categoryID: Int?
-    let title: String
-    let phrase: String?
-    let views: Int
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case poetID = "poet_id"
-        case categoryID = "category_id"
-        case title
-        case phrase
-        case views
-    }
-}
-
-struct PoemResponse: Codable {
-    let result: Poem
-}
-
-struct PoemsResponse: Codable {
-    let result: [PoemDetail]
-}
-
-enum PoemType {
+enum PoemType: Hashable, Sendable {
     case poem(id: Int)
     case random(poetID: Int? = nil)
 }

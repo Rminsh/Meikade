@@ -33,12 +33,15 @@ struct Sidebar: View {
             .navigationTitle("")
             .listStyle(.sidebar)
             #endif
+            #if os(macOS)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 280)
+            #endif
             
         } detail: {
             selection?.view()
         }
         #if os(macOS)
-        .frame(minWidth: 700)
+        .frame(minWidth: 840, minHeight: 520)
         #endif
     }
 }

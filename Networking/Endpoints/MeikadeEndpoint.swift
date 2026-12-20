@@ -7,147 +7,98 @@
 
 import Foundation
 
-enum MeikadeEndpoint {
-    case home
+enum MeikadeEndpoint: Equatable, Sendable {
     case explore
-    case poet(poetID: Int)
-    case poets(limit: Int, offset: Int, typeID: Int)
-    case poetsSimple(limit: Int, offset: Int)
-    case poetTypes
-    case poem(poemID: Int, verseLimit: Int, verseOffset: Int)
-    case poems(poetID: Int, categoryID: Int, offset: Int)
-    case randomPoem(verseLimit: Int, verseOffset: Int, poetID: Int?)
-    case verses(poemID: Int)
-    case category(categoryID: Int)
-    case categories(poetID: Int, parentID: Int?)
-    case searchPoets(query: String)
-    case searchVerses(query: String, poetID: Int)
+    case poets(keyword: String?, limit: Int, offset: Int)
+    case poet(id: Int)
+    case book(id: Int)
+    case poem(id: Int)
+    case verses(poemID: Int, limit: Int, offset: Int)
+    case randomPoem(poetID: Int?)
+    case relatedPoems(poemID: Int, limit: Int)
+    case searchPoems(query: String, poetID: Int?, limit: Int, offset: Int)
 }
 
 extension MeikadeEndpoint: Endpoint {
     var path: String {
         switch self {
-        case .home:
-            return "/api/main/home"
         case .explore:
-            return "/api/main/explore"
-        case .poet:
-            return "/api/main/poet"
+            return "/api/v4/explore"
         case .poets:
-            return "/api/main/poets"
-        case .poetsSimple:
-            return "/api/main/poets-simple"
-        case .poetTypes:
-            return "/api/main/types"
-        case .poem:
-            return "/api/main/poem"
-        case .poems:
-            return "/api/main/poems"
+            return "/api/v4/user/search"
+        case .poet(let id):
+            return "/api/v4/user/\(id)"
+        case .book(let id):
+            return "/api/v4/book/\(id)"
+        case .poem(let id):
+            return "/api/v4/content/\(id)"
+        case .verses(let poemID, _, _):
+            return "/api/v4/content/\(poemID)/verses"
         case .randomPoem:
-            return "/api/main/random-poem"
-        case .verses:
-            return "/api/main/verses"
-        case .category:
-            return "/api/main/category"
-        case .categories:
-            return "/api/main/categories"
-        case .searchPoets:
-            return "/api/main/search/poets"
-        case .searchVerses:
-            return "/api/main/search/verses"
+            return "/api/v4/content/random"
+        case .relatedPoems(let poemID, _):
+            return "/api/v4/content/\(poemID)/relateds"
+        case .searchPoems:
+            return "/api/v4/content/search"
         }
     }
-    
+
     var method: HTTPMethod {
         return .get
     }
-    
+
     var header: [String : String]? {
-        switch self {
-        case .explore:
-            return ["Accept-Language": "fa"]
-        default:
-            return nil
-        }
+        return ["Accept-Language": "fa"]
     }
-    
+
     var urlParams: [URLQueryItem]? {
         switch self {
-        case .poet(let poetID):
-            return [
-                .init(name: "poet_id", value: String(poetID)),
-            ]
-        case .poets(let limit, let offset, let typeID):
-            return [
-                .init(name: "limit", value: String(limit)),
-                .init(name: "offset", value: String(offset)),
-                .init(name: "type_id", value: String(typeID)),
-            ]
-        case .poetsSimple(let limit, let offset):
-            return [
-                .init(name: "limit", value: String(limit)),
-                .init(name: "offset", value: String(offset)),
-            ]
-        case .poem(let poemID, let verseLimit, let verseOffset):
-            return [
-                .init(name: "poem_id", value: String(poemID)),
-                .init(name: "verse_limit", value: String(verseLimit)),
-                .init(name: "verse_offset", value: String(verseOffset)),
-            ]
-        case .poems(let poetID, let categoryID, let offset):
-            return [
-                .init(name: "poet_id", value: String(poetID)),
-                .init(name: "category_id", value: String(categoryID)),
-                .init(name: "offset", value: String(offset)),
-            ]
-        case .randomPoem(let verseLimit, let verseOffset, let poetID):
+        case .poets(let keyword, let limit, let offset):
             var params: [URLQueryItem] = [
-                .init(name: "verse_limit", value: String(verseLimit)),
-                .init(name: "verse_offset", value: String(verseOffset))
+                .init(name: "limit", value: String(limit)),
+                .init(name: "offset", value: String(offset)),
+                .init(name: "sort_by_name", value: "true"),
+            ]
+            if let keyword, !keyword.isEmpty {
+                params.append(.init(name: "keyword", value: keyword))
+            }
+            return params
+        case .verses(_, let limit, let offset):
+            return [
+                .init(name: "limit", value: String(limit)),
+                .init(name: "offset", value: String(offset)),
+            ]
+        case .randomPoem(let poetID):
+            guard let poetID else { return nil }
+            return [.init(name: "author_id", value: String(poetID))]
+        case .relatedPoems(_, let limit):
+            return [.init(name: "limit", value: String(limit))]
+        case .searchPoems(let query, let poetID, let limit, let offset):
+            var params: [URLQueryItem] = [
+                .init(name: "search", value: query),
+                .init(name: "limit", value: String(limit)),
+                .init(name: "offset", value: String(offset)),
             ]
             if let poetID {
-                params.append(.init(name: "poet_id", value: String(poetID)))
+                params.append(.init(name: "author_id", value: String(poetID)))
             }
             return params
-        case .verses(let poemID):
-            return [
-                .init(name: "poem_id", value: String(poemID))
-            ]
-        case .category(let categoryID):
-            return [
-                .init(name: "category_id", value: String(categoryID))
-            ]
-        case .categories(let poetID, let parentID):
-            var params: [URLQueryItem] = [
-                .init(name: "poet_id", value: String(poetID)),
-            ]
-            if let parentID {
-                params.append(.init(name: "parent_id", value: String(parentID)))
-            }
-            return params
-        case .searchPoets(let query):
-            return [
-                .init(name: "query", value: query)
-            ]
-        case .searchVerses(let query, let poetID):
-            return [
-                .init(name: "query", value: query),
-                .init(name: "poet_id", value: String(poetID))
-            ]
-        default:
+        case .explore, .poet, .book, .poem:
             return nil
         }
     }
-    
+
     var body: [String : Any]? {
         return nil
     }
-    
+
     var cachePolicy: URLRequest.CachePolicy {
         switch self {
-        case .home, .explore, .randomPoem:
-            return .reloadRevalidatingCacheData
-        default:
+        case .randomPoem:
+            return .reloadIgnoringLocalCacheData
+        case .explore, .searchPoems, .poets:
+            return .useProtocolCachePolicy
+        case .poet, .book, .poem, .verses, .relatedPoems:
             return .returnCacheDataElseLoad
         }
     }
