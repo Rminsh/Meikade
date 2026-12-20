@@ -193,7 +193,7 @@ private struct ExploreRail<ItemContent: View>: View {
     
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: spacing) {
+            HStack(spacing: spacing) {
                 ForEach(items) { item in
                     itemContent(item)
                         .scrollTransition { content, phase in
