@@ -9,21 +9,24 @@ import SwiftUI
 
 @main
 struct MeikadeApp: App {
+    #if os(iOS) || os(visionOS)
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #endif
     
     init() {
-        // Set the AppleLanguages user default to Farsi
         UserDefaults.standard.set(["fa"], forKey: "AppleLanguages")
         UserDefaults.standard.set(true, forKey: "AppleTextDirection")
-        UserDefaults.standard.synchronize()
     }
     
     var body: some Scene {
         WindowGroup {
             MainView()
-                #if !os(macOS)
                 .environment(\.locale, .init(identifier: "fa"))
                 .environment(\.layoutDirection, .rightToLeft)
-                #endif
         }
+        #if os(macOS)
+        .defaultSize(width: 1100, height: 740)
+        .windowResizability(.contentMinSize)
+        #endif
     }
 }
