@@ -24,6 +24,7 @@ protocol MeikadeServiceable: Sendable {
     func getVerses(poemID: Int) async throws -> [Verse]
     func getRelatedPoems(poemID: Int, limit: Int) async throws -> [Poem]
     func searchPoems(query: String, poetID: Int?, limit: Int, offset: Int) async throws -> [Poem]
+    func searchVerses(query: String, poetID: Int?, limit: Int, offset: Int) async throws -> [VerseMatch]
 }
 
 struct MeikadeService: HTTPClient, MeikadeServiceable {
@@ -112,6 +113,13 @@ struct MeikadeService: HTTPClient, MeikadeServiceable {
             endpoint: MeikadeEndpoint.searchPoems(query: query, poetID: poetID, limit: limit, offset: offset),
             responseModel: V4Response<[V4Content]>.self
         ).result.map { $0.asPoem() }
+    }
+
+    func searchVerses(query: String, poetID: Int? = nil, limit: Int = 20, offset: Int = 0) async throws -> [VerseMatch] {
+        return try await sendRequest(
+            endpoint: MeikadeEndpoint.searchVerses(query: query, poetID: poetID, limit: limit, offset: offset),
+            responseModel: V4Response<[V4VerseMatch]>.self
+        ).result.map { $0.asVerseMatch() }
     }
 
     private func getV4Verses(poemID: Int) async throws -> [V4Verse] {

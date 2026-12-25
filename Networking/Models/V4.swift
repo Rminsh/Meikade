@@ -234,6 +234,12 @@ struct V4VersesPage: Codable {
     let verses: [V4Verse]
 }
 
+struct V4VerseMatch: Codable {
+    let id: Int
+    let text: String
+    let content: V4Content
+}
+
 // MARK: - Mapping into app models
 
 extension V4User {
@@ -298,6 +304,18 @@ extension V4Content {
             verses: (verses ?? poem?.verses ?? []).map { $0.asVerse() },
             previousID: previousContentID,
             nextID: nextContentID
+        )
+    }
+}
+
+extension V4VerseMatch {
+    func asVerseMatch() -> VerseMatch {
+        VerseMatch(
+            id: id,
+            text: text,
+            poemID: content.id,
+            poemTitle: content.title,
+            poetName: content.owner?.displayName ?? ""
         )
     }
 }

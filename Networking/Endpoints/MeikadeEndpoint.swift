@@ -17,6 +17,7 @@ enum MeikadeEndpoint: Equatable, Sendable {
     case randomPoem(poetID: Int?)
     case relatedPoems(poemID: Int, limit: Int)
     case searchPoems(query: String, poetID: Int?, limit: Int, offset: Int)
+    case searchVerses(query: String, poetID: Int?, limit: Int, offset: Int)
 }
 
 extension MeikadeEndpoint: Endpoint {
@@ -40,6 +41,8 @@ extension MeikadeEndpoint: Endpoint {
             return "/api/v4/content/\(poemID)/relateds"
         case .searchPoems:
             return "/api/v4/content/search"
+        case .searchVerses:
+            return "/api/v4/content/search/verses"
         }
     }
 
@@ -73,7 +76,8 @@ extension MeikadeEndpoint: Endpoint {
             return [.init(name: "author_id", value: String(poetID))]
         case .relatedPoems(_, let limit):
             return [.init(name: "limit", value: String(limit))]
-        case .searchPoems(let query, let poetID, let limit, let offset):
+        case .searchPoems(let query, let poetID, let limit, let offset),
+             .searchVerses(let query, let poetID, let limit, let offset):
             var params: [URLQueryItem] = [
                 .init(name: "search", value: query),
                 .init(name: "limit", value: String(limit)),
@@ -96,7 +100,7 @@ extension MeikadeEndpoint: Endpoint {
         switch self {
         case .randomPoem:
             return .reloadIgnoringLocalCacheData
-        case .explore, .searchPoems, .poets:
+        case .explore, .searchPoems, .searchVerses, .poets:
             return .useProtocolCachePolicy
         case .poet, .book, .poem, .verses, .relatedPoems:
             return .returnCacheDataElseLoad

@@ -29,6 +29,14 @@ struct Verse: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+struct VerseMatch: Hashable, Identifiable, Sendable {
+    let id: Int
+    let text: String
+    let poemID: Int
+    let poemTitle: String
+    let poetName: String
+}
+
 extension Verse {
     static let preview: [Verse] = [
         .init(

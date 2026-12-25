@@ -20,7 +20,8 @@ struct EndpointTests {
         .verses(poemID: 2130, limit: 500, offset: 0),
         .randomPoem(poetID: nil),
         .relatedPoems(poemID: 2130, limit: 10),
-        .searchPoems(query: "ساقی", poetID: nil, limit: 20, offset: 0)
+        .searchPoems(query: "ساقی", poetID: nil, limit: 20, offset: 0),
+        .searchVerses(query: "ساقی", poetID: nil, limit: 20, offset: 0)
     ])
     func usesV4(_ endpoint: MeikadeEndpoint) {
         #expect(endpoint.method == .get)
@@ -64,6 +65,16 @@ struct EndpointTests {
             .init(name: "limit", value: "20"),
             .init(name: "offset", value: "40"),
             .init(name: "author_id", value: "2")
+        ])
+    }
+    
+    @Test("Search verses") func searchVersesEndpoint() {
+        let endpoint = MeikadeEndpoint.searchVerses(query: "ساقی", poetID: nil, limit: 20, offset: 40)
+        #expect(endpoint.path == "/api/v4/content/search/verses")
+        #expect(endpoint.urlParams == [
+            .init(name: "search", value: "ساقی"),
+            .init(name: "limit", value: "20"),
+            .init(name: "offset", value: "40")
         ])
     }
 }
