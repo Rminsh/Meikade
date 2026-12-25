@@ -10,6 +10,9 @@ import SwiftUI
 struct PoemView: View {
 
     var poemType: PoemType? = nil
+    var initialTitle: String = ""
+    var initialPoetName: String = ""
+    var placeholderTitle: LocalizedStringKey = "Random Poem"
 
     @State var poem: Poem? = nil
     @State private var currentType: PoemType? = nil
@@ -19,6 +22,9 @@ struct PoemView: View {
     @State var emptyState: EmptyState? = nil
 
     @State var showVersesTheme: Bool = false
+    #if os(iOS)
+    @State private var showShareSheet: Bool = false
+    #endif
     @State private var analysisExpanded: Bool = false
     @AppStorage("showVerseExplanations") private var showVerseExplanations: Bool = false
 
@@ -29,8 +35,8 @@ struct PoemView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
-    private var title: String { poem?.title ?? "" }
-    private var subtitle: String { poem?.poetName ?? "" }
+    private var title: String { poem?.title ?? initialTitle }
+    private var subtitle: String { poem?.poetName ?? initialPoetName }
     private var verses: [Verse] { poem?.verses ?? [] }
     private var phrase: String { poem?.phrase ?? "" }
 
@@ -43,13 +49,11 @@ struct PoemView: View {
         showVerseExplanations && poem?.hasVerseAnalyses == true
     }
 
-    private var groupsReadingOptions: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact && isRandom && poem?.hasVerseAnalyses == true
-        #else
-        false
-        #endif
+    #if os(iOS)
+    private var usesActionMenu: Bool {
+        horizontalSizeClass == .compact
     }
+    #endif
 
     var shareText: String {
         poem?.shareText ?? ""
@@ -108,27 +112,6 @@ struct PoemView: View {
                 emptyStateView
             }
             .toolbar {
-                #if !os(watchOS)
-                ToolbarItem {
-                    if shareText != "" {
-                        ShareLink(item: shareText) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                                .font(.customFont(style: .body))
-                        }
-                    }
-                }
-
-                if poem?.hasVerseAnalyses == true, !groupsReadingOptions {
-                    ToolbarItem {
-                        verseExplanationsToggle
-                        #if os(macOS)
-                        .toggleStyle(.button)
-                        .help("Verse explanations")
-                        #endif
-                    }
-                }
-                #endif
-
                 #if os(watchOS)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: {showVersesTheme.toggle()}) {
@@ -139,61 +122,31 @@ struct PoemView: View {
                         VersesThemeView(sample: verses.first?.text)
                     }
                 }
+                #elseif os(iOS)
+                if usesActionMenu {
+                    menuToolbar
+                } else {
+                    buttonToolbar
+                }
                 #else
-                ToolbarItem {
-                    Group {
-                        if groupsReadingOptions {
-                            Menu {
-                                verseExplanationsToggle
-                                Button {
-                                    showVersesTheme = true
-                                } label: {
-                                    Label("Theme", systemImage: "textformat.alt")
-                                }
-                            } label: {
-                                Label("Reading options", systemImage: "textformat.alt")
-                            }
-                        } else {
-                            Button(action: {showVersesTheme.toggle()}) {
-                                Label("Theme", systemImage: "textformat.alt")
-                            }
-                        }
-                    }
-                    .popover(isPresented: $showVersesTheme) {
-                        VersesThemeView(sample: verses.first?.text)
-                            .presentationDetents([.medium, .large])
-                            .presentationDragIndicator(.visible)
-                    }
-                }
-                #endif
-
-                #if !os(watchOS)
-                if isRandom {
-                    ToolbarItem {
-                        Button {
-                            show(currentType ?? poemType ?? .random())
-                        } label: {
-                            Label("Another random poem", systemImage: "shuffle")
-                        }
-                        .disabled(loading)
-                        #if os(macOS)
-                        .help("Another random poem")
-                        #endif
-                    }
-                }
+                buttonToolbar
                 #endif
 
                 #if os(iOS)
-                ToolbarItem(placement: .principal) {
-                    VStack {
-                        Text(subtitle)
-                            .font(.customFont(style: .subheadline))
+                if #unavailable(iOS 26.0) {
+                    ToolbarItem(placement: .principal) {
+                        VStack {
+                            if !subtitle.isEmpty {
+                                Text(subtitle)
+                                    .font(.customFont(style: .subheadline))
+                            }
 
-                        Text(title)
-                            .font(.customFont(style: .headline, weight: .bold))
+                            titleText
+                                .font(.customFont(style: .headline, weight: .bold))
+                        }
+                        .lineLimit(1)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     }
-                    .lineLimit(1)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
                 #elseif os(visionOS)
                 ToolbarItem(placement: .principal) {
@@ -207,11 +160,19 @@ struct PoemView: View {
                 }
                 #endif
             }
-            .navigationTitle(title)
+            .navigationTitle(titleText)
             #if os(macOS)
             .navigationSubtitle(subtitle)
             #elseif os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            .modifier(PoetSubtitle(poetName: subtitle))
+            .sheet(isPresented: showsThemeSheet) {
+                versesTheme
+            }
+            .sheet(isPresented: $showShareSheet) {
+                ShareSheet(text: shareText)
+                    .presentationDetents([.medium, .large])
+            }
             #endif
             .task {
                 if poem == nil {
@@ -221,6 +182,123 @@ struct PoemView: View {
             .task(id: poem?.id) {
                 await getRelated()
             }
+    }
+
+    private var titleText: Text {
+        title.isEmpty ? Text(placeholderTitle) : Text(title)
+    }
+
+    #if !os(watchOS)
+    @ToolbarContentBuilder
+    private var buttonToolbar: some ToolbarContent {
+        ToolbarItem {
+            shareLink
+                .disabled(shareText.isEmpty)
+        }
+
+        ToolbarItem {
+            verseExplanationsToggle
+                .disabled(poem?.hasVerseAnalyses != true)
+                #if os(macOS)
+                .toggleStyle(.button)
+                .help("Verse explanations")
+                #endif
+        }
+
+        ToolbarItem {
+            themeButton
+                .popover(isPresented: $showVersesTheme) {
+                    versesTheme
+                }
+        }
+
+        if isRandom {
+            ToolbarItem {
+                randomPoemButton
+                    #if os(macOS)
+                    .help("Another random poem")
+                    #endif
+            }
+        }
+    }
+
+    private var versesTheme: some View {
+        VersesThemeView(sample: verses.first?.text)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .softScrollEdges()
+    }
+    #endif
+
+    #if os(iOS)
+    @ToolbarContentBuilder
+    private var menuToolbar: some ToolbarContent {
+        if #available(iOS 27.0, *) {
+            ToolbarOverflowMenu {
+                menuActions {
+                    Button {
+                        showShareSheet = true
+                    } label: {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        } else {
+            ToolbarItem {
+                Menu {
+                    menuActions {
+                        shareLink
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
+            }
+        }
+    }
+
+    private var showsThemeSheet: Binding<Bool> {
+        Binding {
+            showVersesTheme && usesActionMenu
+        } set: {
+            showVersesTheme = $0
+        }
+    }
+
+    @ViewBuilder
+    private func menuActions(@ViewBuilder share: () -> some View) -> some View {
+        if isRandom {
+            randomPoemButton
+        }
+        share()
+            .disabled(shareText.isEmpty)
+        if poem?.hasVerseAnalyses == true {
+            verseExplanationsToggle
+        }
+        themeButton
+    }
+    #endif
+
+    private var shareLink: some View {
+        ShareLink(item: shareText) {
+            Label("Share", systemImage: "square.and.arrow.up")
+        }
+    }
+
+    private var themeButton: some View {
+        Button {
+            showVersesTheme = true
+        } label: {
+            Label("Theme", systemImage: "textformat.alt")
+        }
+    }
+
+    private var randomPoemButton: some View {
+        Button {
+            show(currentType ?? poemType ?? .random())
+        } label: {
+            Label("Another random poem", systemImage: "shuffle")
+        }
+        .disabled(loading)
     }
 
     private var verseExplanationsToggle: some View {
@@ -239,6 +317,15 @@ struct PoemView: View {
             poemNavigation
             #if os(watchOS)
             watchActions
+            #elseif os(iOS)
+            if isRandom, usesActionMenu, poem != nil {
+                randomPoemButton
+                    .font(.customFont(style: .subheadline, weight: .semibold))
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .listRowSeparator(.hidden)
+            }
             #endif
             poemAnalysis
             poemDescription
@@ -257,21 +344,14 @@ struct PoemView: View {
     private var watchActions: some View {
         if !shareText.isEmpty {
             Section {
-                ShareLink(item: shareText) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                }
+                shareLink
 
                 if poem?.hasVerseAnalyses == true {
                     verseExplanationsToggle
                 }
 
                 if isRandom {
-                    Button {
-                        show(currentType ?? poemType ?? .random())
-                    } label: {
-                        Label("Another random poem", systemImage: "shuffle")
-                    }
-                    .disabled(loading)
+                    randomPoemButton
                 }
             }
             .font(.customFont(style: .body))
@@ -285,11 +365,7 @@ struct PoemView: View {
             Group {
                 ForEach(verses, id: \.id) { verse in
                     if let verseText = verse.text {
-                        Group {
-                            Text(selectedFont.surroundedCharacter) +
-                            Text(verseText) +
-                            Text(selectedFont.surroundedCharacter)
-                        }
+                        Text(selectedFont.surroundedCharacter + verseText + selectedFont.surroundedCharacter)
                         .frame(
                             maxWidth: .infinity,
                             alignment: verse.alignment
@@ -426,7 +502,11 @@ struct PoemView: View {
             Section {
                 ForEach(related) { item in
                     NavigationLink {
-                        PoemView(poemType: .poem(id: item.id))
+                        PoemView(
+                            poemType: .poem(id: item.id),
+                            initialTitle: item.title,
+                            initialPoetName: item.poetName
+                        )
                     } label: {
                         PoemRow(
                             title: item.title,
@@ -555,6 +635,20 @@ extension PoemView {
         }
     }
 }
+
+#if os(iOS)
+private struct PoetSubtitle: ViewModifier {
+    let poetName: String
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.navigationSubtitle(Text(poetName).font(.customFont(style: .caption1)))
+        } else {
+            content
+        }
+    }
+}
+#endif
 
 private struct TrailingIconLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {

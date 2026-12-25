@@ -11,15 +11,24 @@ struct SearchView: View {
     @State private var query: String = ""
     @State private var poets: [Poet] = []
     @State private var poems: [Poem] = []
-    @State private var canLoadMore: Bool = false
+    @State private var verses: [VerseMatch] = []
+    @State private var visiblePoems: Int = 0
+    @State private var canLoadMorePoems: Bool = false
+    @State private var canLoadMoreVerses: Bool = false
     @State private var loading: Bool = false
-    @State private var loadingMore: Bool = false
+    @State private var loadingMorePoems: Bool = false
+    @State private var loadingMoreVerses: Bool = false
     @State private var failed: Bool = false
 
     private let pageSize = 20
+    private let collapsedPoems = 5
 
     private var trimmedQuery: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var hasNoResults: Bool {
+        poets.isEmpty && poems.isEmpty && verses.isEmpty
     }
 
     var body: some View {
@@ -40,7 +49,7 @@ struct SearchView: View {
                 Section {
                     ForEach(poets) { poet in
                         NavigationLink {
-                            PoetView(poetID: poet.id)
+                            PoetView(poetID: poet.id, initialName: poet.name)
                         } label: {
                             PoetRow(poet: poet)
                         }
@@ -53,9 +62,13 @@ struct SearchView: View {
 
             if !poems.isEmpty {
                 Section {
-                    ForEach(poems) { poem in
+                    ForEach(poems.prefix(visiblePoems)) { poem in
                         NavigationLink {
-                            PoemView(poemType: .poem(id: poem.id))
+                            PoemView(
+                                poemType: .poem(id: poem.id),
+                                initialTitle: poem.title,
+                                initialPoetName: poem.poetName
+                            )
                         } label: {
                             PoemRow(
                                 title: poem.title,
@@ -65,7 +78,40 @@ struct SearchView: View {
                         }
                     }
 
-                    if canLoadMore {
+                    if poems.count > visiblePoems || canLoadMorePoems {
+                        Button {
+                            Task { await showMorePoems() }
+                        } label: {
+                            Text("More")
+                                .font(.customFont(style: .body, weight: .semibold))
+                        }
+                        .disabled(loadingMorePoems)
+                    }
+                } header: {
+                    Text("Poems")
+                        .font(.customFont(style: .subheadline, weight: .semibold))
+                }
+            }
+
+            if !verses.isEmpty {
+                Section {
+                    ForEach(verses) { verse in
+                        NavigationLink {
+                            PoemView(
+                                poemType: .poem(id: verse.poemID),
+                                initialTitle: verse.poemTitle,
+                                initialPoetName: verse.poetName
+                            )
+                        } label: {
+                            PoemRow(
+                                title: verse.text,
+                                excerpt: verse.poemTitle,
+                                caption: verse.poetName
+                            )
+                        }
+                    }
+
+                    if canLoadMoreVerses {
                         HStack {
                             Spacer()
                             ProgressView()
@@ -75,11 +121,11 @@ struct SearchView: View {
                         .listRowSeparator(.hidden)
                         #endif
                         .task {
-                            await loadMore()
+                            await loadMoreVerses()
                         }
                     }
                 } header: {
-                    Text("Poems")
+                    Text("Verses")
                         .font(.customFont(style: .subheadline, weight: .semibold))
                 }
             }
@@ -93,6 +139,7 @@ struct SearchView: View {
         .navigationTitle("Search")
         #if !os(watchOS)
         .searchable(text: $query, prompt: Text("Poems and poets"))
+        .font(.customFont(style: .body))
         .overlay {
             overlay
         }
@@ -105,23 +152,29 @@ struct SearchView: View {
     @ViewBuilder
     private var overlay: some View {
         if trimmedQuery.isEmpty {
-            ContentUnavailableView(
-                "Search Meikade",
-                systemImage: "magnifyingglass",
-                description: Text("Find a poet, or a poem by a word in it.")
-            )
-            .font(.customFont(style: .body))
-        } else if loading && poets.isEmpty && poems.isEmpty {
-            ProgressView()
-        } else if failed && poets.isEmpty && poems.isEmpty {
             ContentUnavailableView {
-                Label("Connection error", systemImage: "wifi.exclamationmark")
-            } actions: {
-                Button("Try again") {
-                    Task { await search(trimmedQuery) }
+                Label {
+                    Text("Search Meikade")
+                        .font(.customFont(style: .title3, weight: .bold))
+                } icon: {
+                    Image(systemName: "magnifyingglass")
                 }
+            } description: {
+                Text("Find a poet, or a poem by a word in it.")
+                    .font(.customFont(style: .body))
             }
-        } else if !loading && poets.isEmpty && poems.isEmpty {
+        } else if loading && hasNoResults {
+            ProgressView()
+        } else if failed && hasNoResults {
+            EmptyStateView(
+                icon: "wifi.exclamationmark",
+                title: "Connection error",
+                description: "",
+                actionTitle: "Try again"
+            ) {
+                Task { await search(trimmedQuery) }
+            }
+        } else if !loading && hasNoResults {
             NoSearchResultsView(text: trimmedQuery)
         }
     }
@@ -132,13 +185,15 @@ extension SearchView {
         guard !text.isEmpty else {
             poets = []
             poems = []
-            canLoadMore = false
+            verses = []
+            canLoadMorePoems = false
+            canLoadMoreVerses = false
             failed = false
             return
         }
 
         do {
-            try await Task.sleep(for: .milliseconds(350))
+            try await Task.sleep(for: .milliseconds(500))
         } catch {
             return
         }
@@ -149,11 +204,16 @@ extension SearchView {
         do {
             async let foundPoets = service.getPoets(keyword: text, limit: 10, offset: 0)
             async let foundPoems = service.searchPoems(query: text, poetID: nil, limit: pageSize, offset: 0)
+            async let foundVerses = service.searchVerses(query: text, poetID: nil, limit: pageSize, offset: 0)
             let (poetResults, poemResults) = try await (foundPoets, foundPoems)
+            let verseResults = (try? await foundVerses) ?? []
             guard !Task.isCancelled else { return }
             poets = poetResults
             poems = poemResults
-            canLoadMore = poemResults.count == pageSize
+            verses = verseResults
+            visiblePoems = collapsedPoems
+            canLoadMorePoems = poemResults.count == pageSize
+            canLoadMoreVerses = verseResults.count == pageSize
         } catch {
             guard !Task.isCancelled, !(error is CancellationError) else { return }
             failed = true
@@ -164,10 +224,15 @@ extension SearchView {
         loading = false
     }
 
-    func loadMore() async {
-        guard !loadingMore, canLoadMore else { return }
+    func showMorePoems() async {
+        if visiblePoems < poems.count {
+            visiblePoems = poems.count
+            return
+        }
+        guard !loadingMorePoems, canLoadMorePoems else { return }
         let text = trimmedQuery
-        loadingMore = true
+        loadingMorePoems = true
+        defer { loadingMorePoems = false }
         do {
             let more = try await MeikadeService().searchPoems(
                 query: text,
@@ -178,11 +243,35 @@ extension SearchView {
             guard text == trimmedQuery else { return }
             let known = Set(poems.map(\.id))
             poems += more.filter { !known.contains($0.id) }
-            canLoadMore = more.count == pageSize
+            visiblePoems = poems.count
+            canLoadMorePoems = more.count == pageSize
         } catch {
-            canLoadMore = false
+            #if DEBUG
+            print(error)
+            #endif
         }
-        loadingMore = false
+    }
+
+    func loadMoreVerses() async {
+        guard !loadingMoreVerses, canLoadMoreVerses else { return }
+        let text = trimmedQuery
+        loadingMoreVerses = true
+        defer { loadingMoreVerses = false }
+        do {
+            let more = try await MeikadeService().searchVerses(
+                query: text,
+                poetID: nil,
+                limit: pageSize,
+                offset: verses.count
+            )
+            guard text == trimmedQuery else { return }
+            let known = Set(verses.map(\.id))
+            verses += more.filter { !known.contains($0.id) }
+            canLoadMoreVerses = more.count == pageSize
+        } catch {
+            guard text == trimmedQuery else { return }
+            canLoadMoreVerses = false
+        }
     }
 }
 
@@ -192,7 +281,7 @@ struct PoetRow: View {
 
     var body: some View {
         HStack {
-            AsyncImage(url: poet.imageURL) { image in
+            RemoteImage(url: poet.imageURL) { image in
                 image
                     .resizable()
             } placeholder: {

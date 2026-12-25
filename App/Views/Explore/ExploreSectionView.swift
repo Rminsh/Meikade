@@ -19,17 +19,13 @@ struct ExploreSectionView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: isRegularWidth ? 16 : 12) {
-            if section.showsHeader {
-                Text(LocalizedStringKey(section.section))
-                    .font(.customFont(style: isRegularWidth ? .title3 : .headline, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, gutter)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(LocalizedStringKey(section.section))
+                .font(.customFont(style: isRegularWidth ? .title3 : .headline, weight: .semibold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, gutter)
+                .frame(maxWidth: .infinity, alignment: .leading)
             
             switch section.kind {
-            case .shortcuts:
-                EmptyView()
             case .poets:
                 if isRegularWidth {
                     ExploreGrid(
@@ -103,70 +99,17 @@ struct ExploreSectionView: View {
     }
 }
 
-struct ExploreHeroRow: View {
-    var featuredPoem: ExploreSectionItem?
-    var shortcuts: [ExploreSectionItem]
+struct ExploreFeaturedPoem: View {
+    let item: ExploreSectionItem
     var isRegularWidth: Bool
     var namespace: Namespace.ID
     var onSelect: (ExploreSectionItem) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var gutter: CGFloat {
-        isRegularWidth ? 28 : 16
-    }
-    
     var body: some View {
-        if isRegularWidth {
-            HStack(alignment: .top, spacing: 16) {
-                if let featuredPoem {
-                    ExploreCardButton(item: featuredPoem, namespace: namespace, action: { onSelect(featuredPoem) }) {
-                        ExplorePoemCard(item: featuredPoem, featured: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                
-                if !shortcuts.isEmpty {
-                    VStack(spacing: 12) {
-                        ForEach(shortcuts) { item in
-                            ExploreCardButton(item: item, namespace: namespace, action: { onSelect(item) }) {
-                                ExploreShortcutCard(item: item, layout: .banner)
-                            }
-                        }
-                    }
-                    .frame(width: 280)
-                }
-            }
-            .padding(.horizontal, gutter)
-        } else {
-            VStack(spacing: 16) {
-                if !shortcuts.isEmpty {
-                    if typeSize.isAccessibilitySize {
-                        VStack(spacing: 10) {
-                            shortcutCards(layout: .banner)
-                        }
-                    } else {
-                        HStack(spacing: 10) {
-                            shortcutCards(layout: .tile)
-                        }
-                    }
-                }
-                
-                if let featuredPoem {
-                    ExploreCardButton(item: featuredPoem, namespace: namespace, action: { onSelect(featuredPoem) }) {
-                        ExplorePoemCard(item: featuredPoem, featured: true)
-                    }
-                }
-            }
-            .padding(.horizontal, gutter)
+        ExploreCardButton(item: item, namespace: namespace, action: { onSelect(item) }) {
+            ExplorePoemCard(item: item, featured: true)
         }
-    }
-
-    private func shortcutCards(layout: ExploreShortcutCard.ShortcutLayout) -> some View {
-        ForEach(shortcuts) { item in
-            ExploreCardButton(item: item, namespace: namespace, action: { onSelect(item) }) {
-                ExploreShortcutCard(item: item, layout: layout)
-            }
-        }
+        .padding(.horizontal, isRegularWidth ? 28 : 16)
     }
 }
 
@@ -238,16 +181,12 @@ struct ExploreCardButton<Label: View>: View {
     
     var body: some View {
         Button(action: action) {
-            if #available(iOS 18.0, macOS 15.0, visionOS 2.0, watchOS 11.0, *) {
-                label
-                    .matchedTransitionSource(id: item.link, in: namespace)
-            } else {
-                label
-            }
+            label
+                .zoomSource(id: item.link, in: namespace)
         }
         #if os(macOS)
         .buttonStyle(ExploreMacButtonStyle())
-        .help(Text(LocalizedStringKey(item.title)))
+        .help(Text(verbatim: item.title))
         #else
         .buttonStyle(ExplorePressButtonStyle())
         #endif
@@ -262,13 +201,10 @@ struct ExploreCardButton<Label: View>: View {
     }
     
     private var accessibilityLabel: Text {
-        if item.id.hasPrefix("static-") {
-            return Text(LocalizedStringKey(item.title))
-        }
         if item.caption.isEmpty {
             return Text(item.title)
         }
-        return Text(item.title) + Text(verbatim: "، ") + Text(item.caption)
+        return Text(verbatim: "\(item.title)، \(item.caption)")
     }
 }
 
@@ -294,17 +230,7 @@ private struct ExploreMacButtonBody: View {
             .animation(.easeOut(duration: 0.15), value: hovering)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
             .onHover { hovering = $0 }
-            .modifier(ExploreLinkPointer())
-    }
-}
-
-private struct ExploreLinkPointer: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 15.0, *) {
-            content.pointerStyle(.link)
-        } else {
-            content
-        }
+            .pointerStyle(.link)
     }
 }
 #endif

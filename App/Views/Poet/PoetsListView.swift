@@ -38,7 +38,7 @@ struct PoetsListView: View {
 
             ForEach(filteredPoets) { poet in
                 NavigationLink {
-                    PoetView(poetID: poet.id)
+                    PoetView(poetID: poet.id, initialName: poet.name)
                 } label: {
                     PoetRow(poet: poet)
                 }
@@ -52,7 +52,8 @@ struct PoetsListView: View {
         #endif
         #if os(macOS)
         .navigationTitle("")
-        .listStyle(.inset(alternatesRowBackgrounds: true))
+        .listStyle(.inset)
+        .alternatingRowBackgrounds()
         .environment(\.defaultMinListRowHeight, 60)
         #else
         .navigationTitle("Poets")
@@ -63,6 +64,7 @@ struct PoetsListView: View {
         #endif
         #if !os(watchOS)
         .searchable(text: $searchText, prompt: Text("Search poets"))
+        .font(.customFont(style: .body))
         .overlay {
             emptyStateView
         }

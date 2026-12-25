@@ -9,7 +9,6 @@ import Foundation
 
 enum MeikadeMedia {
     static let baseURL = "https://api.meikade.com/api/v4"
-    static let assetBaseURL = "https://app.meikade.com"
     
     static func url(for path: String) -> String {
         guard !path.isEmpty else { return "" }
@@ -24,7 +23,6 @@ enum MeikadeMedia {
 // MARK: - View model
 
 enum ExploreSectionKind: Int, Comparable, Sendable {
-    case shortcuts
     case poets
     case poems
     case books
@@ -33,8 +31,7 @@ enum ExploreSectionKind: Int, Comparable, Sendable {
         lhs.rawValue < rhs.rawValue
     }
     
-    static func resolve(apiTitle: String, isMainMenu: Bool) -> ExploreSectionKind {
-        if isMainMenu { return .shortcuts }
+    static func resolve(apiTitle: String) -> ExploreSectionKind {
         switch apiTitle {
         case "top_users":
             return .poets
@@ -53,10 +50,6 @@ public struct ExploreSection: Identifiable, Sendable {
     let kind: ExploreSectionKind
     let section: String
     let modelData: [ExploreSectionItem]
-    
-    var showsHeader: Bool {
-        kind != .shortcuts
-    }
 }
 
 public struct ExploreSectionItem: Identifiable, Hashable, Sendable {
@@ -69,15 +62,6 @@ public struct ExploreSectionItem: Identifiable, Hashable, Sendable {
     
     var imageURL: URL? {
         URL(string: image)
-    }
-    
-    var systemImage: String {
-        switch id {
-        case "static-poets": return "person.3.fill"
-        case "static-random": return "shuffle"
-        case "static-faal": return "sparkles"
-        default: return "text.book.closed"
-        }
     }
 }
 
@@ -111,15 +95,8 @@ struct V4ExploreRow: Codable {
     }
     
     func asSection(excludingNames: Set<String>) -> ExploreSection? {
-        if mainMenu {
-            return ExploreSection(
-                id: title,
-                kind: .shortcuts,
-                section: Self.localizedTitle(for: title),
-                modelData: Self.mainMenuItems
-            )
-        }
-        
+        guard !mainMenu else { return nil }
+
         let items: [ExploreSectionItem]
         if let users, !users.isEmpty {
             items = users.compactMap { $0.asExploreItem() }
@@ -136,7 +113,7 @@ struct V4ExploreRow: Codable {
         
         return ExploreSection(
             id: title,
-            kind: ExploreSectionKind.resolve(apiTitle: title, isMainMenu: mainMenu),
+            kind: ExploreSectionKind.resolve(apiTitle: title),
             section: Self.localizedTitle(for: title),
             modelData: visibleItems
         )
@@ -145,7 +122,6 @@ struct V4ExploreRow: Codable {
     static func localizedTitle(for key: String) -> String {
         switch key {
         case "top_users": return "Featured poets"
-        case "main_menu": return "Main menu"
         case "top_rated_contents": return "Top rated poems"
         case "top_viewed_contents": return "Most viewed poems"
         case "top_rated_books": return "Top rated books"
@@ -153,33 +129,6 @@ struct V4ExploreRow: Codable {
         default: return key
         }
     }
-    
-    static let mainMenuItems: [ExploreSectionItem] = [
-        ExploreSectionItem(
-            id: "static-poets",
-            title: "All Poets",
-            subtitle: "",
-            caption: "",
-            image: MeikadeMedia.assetBaseURL + "/assets/images/poets.jpg",
-            link: "page:/poets"
-        ),
-        ExploreSectionItem(
-            id: "static-random",
-            title: "Random Poem",
-            subtitle: "",
-            caption: "",
-            image: MeikadeMedia.assetBaseURL + "/assets/images/random.jpg",
-            link: "page:/poem/random"
-        ),
-        ExploreSectionItem(
-            id: "static-faal",
-            title: "Hafez Divination",
-            subtitle: "",
-            caption: "",
-            image: MeikadeMedia.assetBaseURL + "/assets/images/faal.jpg",
-            link: "page:/poem/hafiz_faal"
-        )
-    ]
 }
 
 // MARK: - Explore items from the shared v4 payloads
@@ -228,19 +177,15 @@ extension V4Content {
 }
 
 struct ExploreFeed: Sendable {
-    var shortcuts: [ExploreSectionItem]
     var featuredPoem: ExploreSectionItem?
     var sections: [ExploreSection]
     
     init(sections: [ExploreSection]) {
-        var shortcuts: [ExploreSectionItem] = []
         var featuredPoem: ExploreSectionItem?
         var remaining: [ExploreSection] = []
         
         for section in sections {
             switch section.kind {
-            case .shortcuts:
-                shortcuts = section.modelData
             case .poems where featuredPoem == nil:
                 featuredPoem = section.modelData.first
                 let rest = Array(section.modelData.dropFirst())
@@ -259,17 +204,14 @@ struct ExploreFeed: Sendable {
             }
         }
         
-        self.shortcuts = shortcuts
         self.featuredPoem = featuredPoem
         self.sections = remaining
     }
     
     init(
-        shortcuts: [ExploreSectionItem],
         featuredPoem: ExploreSectionItem?,
         sections: [ExploreSection]
     ) {
-        self.shortcuts = shortcuts
         self.featuredPoem = featuredPoem
         self.sections = sections
     }
@@ -289,7 +231,6 @@ struct ExploreFeed: Sendable {
             )
         }
         return ExploreFeed(
-            shortcuts: shortcuts,
             featuredPoem: featuredPoem,
             sections: trimmed
         )
@@ -298,12 +239,6 @@ struct ExploreFeed: Sendable {
 
 extension ExploreSection {
     static let samples: [ExploreSection] = [
-        ExploreSection(
-            id: "main_menu",
-            kind: .shortcuts,
-            section: "Main menu",
-            modelData: V4ExploreRow.mainMenuItems
-        ),
         ExploreSection(
             id: "top_users",
             kind: .poets,

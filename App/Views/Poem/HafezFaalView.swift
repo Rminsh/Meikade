@@ -15,10 +15,8 @@ struct HafezFaalView: View {
         VStack(spacing: 0) {
             BookSelectorView(selectedPoem: $selectedPoem)
                 .background {
-                    if #available(iOS 18.0, macOS 15.0, visionOS 2.0, watchOS 11.0, *) {
-                        Color.clear
-                            .matchedTransitionSource(id: 1, in: container)
-                    }
+                    Color.clear
+                        .zoomSource(id: 1, in: container)
                 }
             
             Text("Make a wish and tap for a sign")
@@ -52,14 +50,8 @@ struct HafezFaalView: View {
         }
         #endif
         .navigationDestination(item: $selectedPoem) { poemID in
-            if #available(iOS 18.0, macOS 15.0, visionOS 2.0, watchOS 11.0, *) {
-                PoemView(poemType: .poem(id: poemID))
-                    #if !os(macOS)
-                    .navigationTransition(.zoom(sourceID: 1, in: container))
-                    #endif
-            } else {
-                PoemView(poemType: .poem(id: poemID))
-            }
+            PoemView(poemType: .poem(id: poemID), placeholderTitle: "Hafez Divination")
+                .zoomDestination(id: 1, in: container)
         }
         #if os(macOS)
         .navigationTitle("")

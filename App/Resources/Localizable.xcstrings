@@ -21,23 +21,6 @@
         }
       }
     },
-    "All Poets" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All Poets"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "همه شاعرها"
-          }
-        }
-      }
-    },
     "Another random poem" : {
       "localizations" : {
         "fa" : {
@@ -168,22 +151,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فهرست خالی است"
-          }
-        }
-      }
-    },
-    "Main menu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Main menu"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "منوی اصلی"
           }
         }
       }
@@ -409,16 +376,6 @@
         }
       }
     },
-    "Reading options" : {
-      "localizations" : {
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنظیمات خواندن"
-          }
-        }
-      }
-    },
     "Refresh" : {
       "localizations" : {
         "en" : {
@@ -605,6 +562,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "قلم شعر"
+          }
+        }
+      }
+    },
+    "Verses" : {
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بیت‌ها"
           }
         }
       }

@@ -165,6 +165,40 @@ struct ModelTests {
         #expect(poem.verses.last?.analysis == nil)
     }
     
+    @Test("v4 verse search maps the matching line and its poem")
+    func verseMatchPayload() throws {
+        let json = Data("""
+        {
+          "result": [
+            {
+              "content": {
+                "id": 2130,
+                "owner": {"firstname": "حافظ", "id": 2, "type": "poet"},
+                "title": "غزل شمارهٔ ۱"
+              },
+              "content_id": 2130,
+              "id": 100620,
+              "order": 2,
+              "position": 1,
+              "text": "که عشق آسان نمود اول ولی افتاد مشکل‌ها"
+            }
+          ],
+          "status": true
+        }
+        """.utf8)
+
+        let matches = try JSONDecoder().decode(V4Response<[V4VerseMatch]>.self, from: json).result.map { $0.asVerseMatch() }
+        #expect(matches == [
+            VerseMatch(
+                id: 100620,
+                text: "که عشق آسان نمود اول ولی افتاد مشکل‌ها",
+                poemID: 2130,
+                poemTitle: "غزل شمارهٔ ۱",
+                poetName: "حافظ"
+            )
+        ])
+    }
+    
     @Test("Verses group into couplets carrying their explanation")
     func stanzas() {
         let poem = Poem(
@@ -191,7 +225,7 @@ struct ModelTests {
         #expect(decoded == Poem.preview)
     }
     
-    @Test("v4 explore payload maps poets, poems, books, and shortcuts")
+    @Test("v4 explore payload maps poets, poems and books, and drops the main menu")
     func currentExplorePayload() throws {
         let json = Data("""
         {
@@ -266,28 +300,21 @@ struct ModelTests {
         """.utf8)
         
         let sections = try JSONDecoder().decode(V4ExploreResponse.self, from: json).result.sections()
-        #expect(sections.map(\.id) == ["main_menu", "top_users", "top_rated_contents", "top_rated_books"])
-        #expect(sections.map(\.kind) == [.shortcuts, .poets, .poems, .books])
+        #expect(sections.map(\.id) == ["top_users", "top_rated_contents", "top_rated_books"])
+        #expect(sections.map(\.kind) == [.poets, .poems, .books])
         
-        #expect(sections[0].modelData.map(\.link) == [
-            "page:/poets",
-            "page:/poem/random",
-            "page:/poem/hafiz_faal"
-        ])
+        #expect(sections[0].section == "Featured poets")
+        #expect(sections[0].modelData.first?.title == "حافظ")
+        #expect(sections[0].modelData.first?.link == "page:/poet?id=2")
+        #expect(sections[0].modelData.first?.image == "https://api.meikade.com/api/v4/user/2/avatar")
         
-        #expect(sections[1].section == "Featured poets")
-        #expect(sections[1].modelData.first?.title == "حافظ")
-        #expect(sections[1].modelData.first?.link == "page:/poet?id=2")
-        #expect(sections[1].modelData.first?.image == "https://api.meikade.com/api/v4/user/2/avatar")
-        
-        #expect(sections[2].modelData.first?.link == "page:/poet?id=2&poemId=2130")
-        #expect(sections[2].modelData.first?.subtitle == "الا یا ایها الساقی ادر کاسا و ناولها\nکه عشق آسان نمود اول ولی افتاد مشکل‌ها")
-        #expect(sections[2].modelData.first?.caption == "حافظ")
-        #expect(sections[3].modelData.first?.link == "page:/poet?id=2&catId=24")
-        #expect(sections[3].modelData.first?.subtitle == "حافظ")
+        #expect(sections[1].modelData.first?.link == "page:/poet?id=2&poemId=2130")
+        #expect(sections[1].modelData.first?.subtitle == "الا یا ایها الساقی ادر کاسا و ناولها\nکه عشق آسان نمود اول ولی افتاد مشکل‌ها")
+        #expect(sections[1].modelData.first?.caption == "حافظ")
+        #expect(sections[2].modelData.first?.link == "page:/poet?id=2&catId=24")
+        #expect(sections[2].modelData.first?.subtitle == "حافظ")
         
         let feed = ExploreFeed(sections: sections)
-        #expect(feed.shortcuts.count == 3)
         #expect(feed.featuredPoem?.id == "content-2130")
         #expect(feed.sections.map(\.kind) == [.poets, .books])
     }

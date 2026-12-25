@@ -40,7 +40,11 @@ struct BookView: View {
                     Section {
                         ForEach(book.poems) { poem in
                             NavigationLink {
-                                PoemView(poemType: .poem(id: poem.id))
+                                PoemView(
+                                    poemType: .poem(id: poem.id),
+                                    initialTitle: poem.title,
+                                    initialPoetName: book.poetName
+                                )
                             } label: {
                                 PoemRow(title: poem.title, excerpt: poem.excerpt)
                             }
@@ -55,14 +59,17 @@ struct BookView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(emptyStateView)
+        .overlay {
+            emptyStateView
+        }
         .navigationTitle(book?.title ?? title)
         #if os(iOS)
         .listStyle(.plain)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         #if os(macOS)
-        .listStyle(.inset(alternatesRowBackgrounds: true))
+        .listStyle(.inset)
+        .alternatingRowBackgrounds()
         .environment(\.defaultMinListRowHeight, 32)
         #endif
     }

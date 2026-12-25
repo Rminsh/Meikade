@@ -15,15 +15,12 @@ struct ExploreRemoteImage: View {
     var body: some View {
         Color.clear
             .overlay {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: contentMode)
-                    default:
-                        placeholder
-                    }
+                RemoteImage(url: url) { image in
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: contentMode)
+                } placeholder: {
+                    placeholder
                 }
             }
             .clipped()
@@ -38,76 +35,6 @@ struct ExploreRemoteImage: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
-    }
-}
-
-struct ExploreShortcutCard: View {
-    let item: ExploreSectionItem
-    var layout: ShortcutLayout = .tile
-    
-    enum ShortcutLayout {
-        case tile
-        case banner
-    }
-    
-    var body: some View {
-        ExploreRemoteImage(url: item.imageURL, fallback: item.systemImage)
-            .modifier(ShortcutShape(layout: layout))
-            .overlay {
-                LinearGradient(
-                    colors: [.black.opacity(0.15), .black.opacity(0.72)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .overlay(alignment: layout == .banner ? .leading : .bottom) {
-                Group {
-                    if layout == .banner {
-                        HStack(spacing: 12) {
-                            Image(systemName: item.systemImage)
-                                .font(.title2.weight(.semibold))
-                                .accessibilityHidden(true)
-                            Text(LocalizedStringKey(item.title))
-                                .font(.customFont(style: .headline, weight: .semibold))
-                                .lineLimit(1)
-                        }
-                        .padding(16)
-                    } else {
-                        VStack(spacing: 6) {
-                            Image(systemName: item.systemImage)
-                                .font(.title3.weight(.semibold))
-                                .accessibilityHidden(true)
-                            Text(LocalizedStringKey(item.title))
-                                .font(.customFont(style: .subheadline, weight: .semibold))
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                        }
-                        .padding(12)
-                    }
-                }
-                .foregroundStyle(.white)
-                .shadow(radius: 6)
-            }
-            .compositingGroup()
-            .clipShape(.rect(cornerRadius: 22, style: .continuous))
-    }
-}
-
-private struct ShortcutShape: ViewModifier {
-    let layout: ExploreShortcutCard.ShortcutLayout
-    @ScaledMetric(relativeTo: .headline) private var bannerHeight = 76.0
-    
-    func body(content: Content) -> some View {
-        switch layout {
-        case .tile:
-            content
-                .frame(maxWidth: .infinity)
-                .aspectRatio(0.92, contentMode: .fit)
-        case .banner:
-            content
-                .frame(maxWidth: .infinity)
-                .frame(height: bannerHeight)
-        }
     }
 }
 
@@ -285,19 +212,8 @@ struct ExplorePressButtonStyle: ButtonStyle {
     }
 }
 
-#Preview("Shortcut") {
-    HStack {
-        ForEach(V4ExploreRow.mainMenuItems) { item in
-            ExploreShortcutCard(item: item)
-        }
-    }
-    .padding()
-    .environment(\.locale, .init(identifier: "fa"))
-    .environment(\.layoutDirection, .rightToLeft)
-}
-
 #Preview("Poem") {
-    ExplorePoemCard(item: ExploreSection.samples[2].modelData[0], featured: true)
+    ExplorePoemCard(item: ExploreSection.samples[1].modelData[0], featured: true)
         .padding()
         .environment(\.locale, .init(identifier: "fa"))
         .environment(\.layoutDirection, .rightToLeft)

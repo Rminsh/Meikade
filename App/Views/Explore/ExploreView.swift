@@ -111,8 +111,12 @@ struct ExploreView: View {
                         #endif
                     }
                 }
+                .navigationDestination(for: ExploreSectionItem.self) { item in
+                    RouterView(link: item.link, title: item.title, poetName: item.caption)
+                        .zoomDestination(id: item.link, in: container)
+                }
                 .navigationDestination(for: String.self) { link in
-                    destination(for: link)
+                    RouterView(link: link)
                 }
         }
         .task {
@@ -147,18 +151,6 @@ struct ExploreView: View {
     private var content: some View {
         #if os(watchOS)
         List {
-            if !feed.shortcuts.isEmpty {
-                Section {
-                    ForEach(feed.shortcuts) { item in
-                        Button {
-                            open(item)
-                        } label: {
-                            Label(LocalizedStringKey(item.title), systemImage: item.systemImage)
-                        }
-                    }
-                }
-            }
-            
             if let featured = feed.featuredPoem {
                 Section {
                     Button {
@@ -182,10 +174,8 @@ struct ExploreView: View {
                         }
                     }
                 } header: {
-                    if section.showsHeader {
-                        Text(LocalizedStringKey(section.section))
-                            .font(.customFont(style: .caption1, weight: .semibold))
-                    }
+                    Text(LocalizedStringKey(section.section))
+                        .font(.customFont(style: .caption1, weight: .semibold))
                 }
             }
         }
@@ -197,13 +187,14 @@ struct ExploreView: View {
         #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: isRegularWidth ? 36 : 24) {
-                ExploreHeroRow(
-                    featuredPoem: feed.featuredPoem,
-                    shortcuts: feed.shortcuts,
-                    isRegularWidth: isRegularWidth,
-                    namespace: container,
-                    onSelect: open
-                )
+                if let featured = feed.featuredPoem {
+                    ExploreFeaturedPoem(
+                        item: featured,
+                        isRegularWidth: isRegularWidth,
+                        namespace: container,
+                        onSelect: open
+                    )
+                }
                 
                 ForEach(feed.sections) { section in
                     ExploreSectionView(
@@ -233,19 +224,7 @@ struct ExploreView: View {
     }
     
     private func open(_ item: ExploreSectionItem) {
-        path.append(item.link)
-    }
-    
-    @ViewBuilder
-    private func destination(for link: String) -> some View {
-        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, watchOS 11.0, *) {
-            RouterView(link: link)
-                #if !os(macOS)
-                .navigationTransition(.zoom(sourceID: link, in: container))
-                #endif
-        } else {
-            RouterView(link: link)
-        }
+        path.append(item)
     }
     
     @ViewBuilder

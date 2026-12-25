@@ -15,13 +15,7 @@ struct ExploreItemView: View {
     
     var body: some View {
         HStack(spacing: 10) {
-            if kind == .shortcuts {
-                Image(systemName: item.systemImage)
-                    .font(.title3)
-                    .foregroundStyle(.accent)
-                    .frame(width: thumbSize, height: thumbSize)
-                    .accessibilityHidden(true)
-            } else if kind == .poets {
+            if kind == .poets {
                 ExploreRemoteImage(url: item.imageURL)
                     .frame(width: thumbSize, height: thumbSize)
                     .clipShape(.circle)
@@ -45,7 +39,7 @@ struct ExploreItemView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 } else {
-                    titleText
+                    Text(item.title)
                         .font(.customFont(style: .caption1, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(2)
@@ -62,22 +56,12 @@ struct ExploreItemView: View {
         }
         .accessibilityElement(children: .combine)
     }
-    
-    @ViewBuilder
-    private var titleText: some View {
-        if item.id.hasPrefix("static-") {
-            Text(LocalizedStringKey(item.title))
-        } else {
-            Text(item.title)
-        }
-    }
 }
 
 #Preview {
     List {
-        ExploreItemView(item: ExploreSection.samples[1].modelData[0], kind: .poets)
-        ExploreItemView(item: ExploreSection.samples[2].modelData[0], kind: .poems)
-        ExploreItemView(item: V4ExploreRow.mainMenuItems[0], kind: .shortcuts)
+        ExploreItemView(item: ExploreSection.samples[0].modelData[0], kind: .poets)
+        ExploreItemView(item: ExploreSection.samples[1].modelData[0], kind: .poems)
     }
     .environment(\.locale, .init(identifier: "fa"))
     .environment(\.layoutDirection, .rightToLeft)

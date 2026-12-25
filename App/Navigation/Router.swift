@@ -50,49 +50,30 @@ extension Router {
 }
     
 struct RouterView: View {
-    var link: String? = nil
-    var title: String? = nil
-    @State var loading: Bool = true
-    @State var route: Router? = nil
+    let link: String
+    var title: String = ""
+    var poetName: String = ""
     
     var body: some View {
-        Group {
-            switch route {
-            case .allPoets:
-                PoetsListView()
-            case .randomPoem:
-                PoemView(poemType: .random())
-            case .hafizFaal:
-                HafezFaalView()
-            case .poem(let poemID):
-                PoemView(poemType: .poem(id: poemID))
-            case .poet(let poetID):
-                PoetView(poetID: poetID)
-            case .book(let bookID):
-                BookView(bookID: bookID, title: title ?? "")
-            case nil:
-                emptyState
-            }
-        }
-        .task {
-            if let link {
-                route = Router.route(for: link)
-            }
-            loading = false
-        }
-    }
-    
-    var emptyState: some View {
-        Group {
-            if loading {
-                ProgressView()
-            } else {
-                EmptyStateView(
-                    icon: "book.and.wrench",
-                    title: "Nothing here",
-                    description: "Page not found: \(link ?? "")"
-                )
-            }
+        switch Router.route(for: link) {
+        case .allPoets:
+            PoetsListView()
+        case .randomPoem:
+            PoemView(poemType: .random())
+        case .hafizFaal:
+            HafezFaalView()
+        case .poem(let poemID):
+            PoemView(poemType: .poem(id: poemID), initialTitle: title, initialPoetName: poetName)
+        case .poet(let poetID):
+            PoetView(poetID: poetID, initialName: title)
+        case .book(let bookID):
+            BookView(bookID: bookID, title: title)
+        case nil:
+            EmptyStateView(
+                icon: "book.and.wrench",
+                title: "Nothing here",
+                description: "Page not found: \(link)"
+            )
         }
     }
 }

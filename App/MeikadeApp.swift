@@ -21,6 +21,7 @@ struct MeikadeApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()
+                .softScrollEdges()
                 .environment(\.locale, .init(identifier: "fa"))
                 .environment(\.layoutDirection, .rightToLeft)
         }

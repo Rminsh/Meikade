@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PoetView: View {
     let poetID: Int
+    var initialName: String = ""
     
     @State var poet: Poet? = nil
     @State var descriptionExpanded: Bool = false
@@ -53,7 +54,7 @@ struct PoetView: View {
                     #endif
                 } header: {
                     VStack {
-                        AsyncImage(url: poet.imageURL) { image in
+                        RemoteImage(url: poet.imageURL) { image in
                             image
                                 .resizable()
                         } placeholder: {
@@ -100,7 +101,7 @@ struct PoetView: View {
         }
         .formStyle(.grouped)
         #if os(iOS) || os(watchOS)
-        .navigationTitle(poet?.name ?? "")
+        .navigationTitle(poet?.name ?? initialName)
         .navigationBarTitleDisplayMode(.inline)
         #elseif os(macOS)
         .navigationTitle("")
