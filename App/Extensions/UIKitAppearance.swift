@@ -29,11 +29,28 @@ enum UIKitAppearance {
             UIBarButtonItem.appearance().setTitleTextAttributes([.font: font(.body)], for: state)
         }
 
-        for state in [UIControl.State.normal, .selected] {
-            UITabBarItem.appearance().setTitleTextAttributes([.font: font(.caption2, weight: .medium)], for: state)
-        }
+        let tabBar = UITabBar.appearance()
+        tabBar.standardAppearance = tabBarAppearance { $0.configureWithDefaultBackground() }
+        tabBar.scrollEdgeAppearance = tabBarAppearance { $0.configureWithTransparentBackground() }
 
         UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = font(.body)
+    }
+
+    private static func tabBarAppearance(background: (UITabBarAppearance) -> Void) -> UITabBarAppearance {
+        let appearance = UITabBarAppearance()
+        background(appearance)
+        let layouts = [
+            appearance.stackedLayoutAppearance,
+            appearance.inlineLayoutAppearance,
+            appearance.compactInlineLayoutAppearance
+        ]
+        for state in layouts.flatMap({ [$0.normal, $0.selected] }) {
+            state.titleTextAttributes = [.font: font(.caption2, weight: .medium)]
+        }
+        for state in [appearance.stackedLayoutAppearance.normal, appearance.stackedLayoutAppearance.selected] {
+            state.titlePositionAdjustment = UIOffset(horizontal: 0, vertical: 3)
+        }
+        return appearance
     }
 
     static func font(_ style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
