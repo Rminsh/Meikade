@@ -3,13 +3,24 @@
 </p>
 <h1 align="center">Meikade</h1>
 
-[![iOS 17.0+](https://img.shields.io/badge/iOS-17.0+-27ae60.svg)](https://developer.apple.com/ios/)
-[![macOS 14.0+](https://img.shields.io/badge/macOS-14.0+-2980b9.svg)](https://developer.apple.com/macos/)
-[![visionOS 1.0+](https://img.shields.io/badge/visionOS-1.0+-8e44ad.svg)](https://developer.apple.com/visionos/)
+[![iOS 18.0+](https://img.shields.io/badge/iOS-18.0+-27ae60.svg)](https://developer.apple.com/ios/)
+[![macOS 15.0+](https://img.shields.io/badge/macOS-15.0+-2980b9.svg)](https://developer.apple.com/macos/)
+[![visionOS 2.0+](https://img.shields.io/badge/visionOS-2.0+-8e44ad.svg)](https://developer.apple.com/visionos/)
+[![watchOS 10.0+](https://img.shields.io/badge/watchOS-10.0+-e67e22.svg)](https://developer.apple.com/watchos/)
 ![License](https://img.shields.io/github/license/rminsh/meikade)
 
 Meikade is a collection of Persian poetry. ([Original project](https://github.com/Aseman-Land/Meikade))
-This project is based on the original Meikade but entirely built in SwiftUI, making it fast, lightweight, and easier to run on other apple operation systems like visionOS or macOS.
+This project is based on the original Meikade but built in SwiftUI, making it fast, lightweight, and at home on iPhone, iPad, Mac, Apple Vision Pro and Apple Watch. The interface is in Farsi and right-to-left.
+
+## ✨ Features
+
+- **Explore** featured poems, poets and collections
+- **Browse** poets, their books and their poems
+- **Search** poems and individual verses
+- **Read** with a choice of Persian typefaces, and explanations for the poems that have them
+- **Hafez divination** (فال حافظ)
+- **Random poems**, related poems and sharing
+- **Widgets** with random verses of Hafez, for the Home Screen, the iPhone Lock Screen and the Mac desktop
 
 
 
@@ -28,24 +39,44 @@ This project is based on the original Meikade but entirely built in SwiftUI, mak
     <img alt="Widget Preview" src="Previews/ios_4.PNG" width="48%"/>
 </p>
 
-### 🖥️ Mac OS
+### 📱 iPadOS
+<p align="center">
+    <img alt="iPadOS Preview" src="Previews/ipad_1.png" width="48%"/>
+    <img alt="iPadOS Preview" src="Previews/ipad_2.png" width="48%"/>
+</p>
+
+### 🖥️ macOS
 <p align="center">
     <img alt="macOS Preview" src="Previews/mac_1.png"/>
     <img alt="macOS Preview" src="Previews/mac_2.png"/>
 </p>
 
-### 🥽 Vision OS
+### 🥽 visionOS
 <p align="center">
     <img alt="visionOS Preview" src="Previews/vision_1.png"/>
     <img alt="visionOS Preview" src="Previews/vision_2.png"/>
 </p>
 
+### ⌚ watchOS
+<p align="center">
+    <img alt="watchOS Preview" src="Previews/watch_1.png" width="30%"/>
+    <img alt="watchOS Preview" src="Previews/watch_2.png" width="30%"/>
+</p>
+
 ## ⚒️ Building the project
 
-- Clone the project
-- **<span style="color:red">Important:</span>** Open __`Config.xconfig`__ file with any editor except **xcode** and change __`CONFIG_BUNDLE_ID`__'s value to your **new app bundle identifier**.
-- Open the __`Meikade.xcodeproj`__ file with xcode, open the project's file and go to __`Signing & Capabilities`__ and change the __`team`__.
-- Build & run.
+You need Xcode 27 or later.
+
+1. Clone the project.
+2. Open **`Config.xcconfig`** in any editor except **Xcode**, then set **`CONFIG_BUNDLE_ID`** to your own bundle identifier and **`CONFIG_DEV_TEAM`** to your Apple team ID. Please don't commit these values.
+3. Open **`Meikade.xcodeproj`** in Xcode. To run the watch app or the tests, also choose your team for the **`Watch App`** and **`MeikadeTests`** targets in **`Signing & Capabilities`**.
+4. Choose the **`Meikade`** scheme, then build and run. For the watch app on its own, use the **`Watch App`** scheme.
+
+To run the tests on your Mac:
+
+```sh
+xcodebuild -project Meikade.xcodeproj -scheme Meikade -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO test
+```
 
 
 
