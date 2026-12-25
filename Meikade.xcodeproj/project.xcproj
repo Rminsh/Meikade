@@ -215,7 +215,7 @@
         ],
         "MACOSX_DEPLOYMENT_TARGET": "15.0",
         "MARKETING_VERSION": "$(CONFIG_APP_VERSION)",
-        "PRODUCT_BUNDLE_IDENTIFIER": "$(CONFIG_BUNDLE_ID).Widget",
+        "PRODUCT_BUNDLE_IDENTIFIER": "$(CONFIG_BUNDLE_ID).widget",
         "PRODUCT_NAME": "$(CONFIG_WIDGET_NAME)",
         "SDKROOT": "auto",
         "SKIP_INSTALL": "YES",
