@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/danielsaidi/RichTextKit",
       "state" : {
-        "revision" : "c1f94420b6f3cd5aa2aa20e916fe4f44540c9ec8",
-        "version" : "1.1.1"
+        "revision" : "8aa44cfa645404ad84e52e3ab7723ecf4b82f92b",
+        "version" : "1.2.0"
       }
     }
   ],
