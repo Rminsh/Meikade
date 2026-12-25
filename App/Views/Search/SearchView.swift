@@ -24,6 +24,18 @@ struct SearchView: View {
 
     var body: some View {
         List {
+            #if os(watchOS)
+            TextField(text: $query, prompt: Text("Poems and poets")) {
+                Text("Poems and poets")
+            }
+            .font(.customFont(style: .body))
+            .submitLabel(.search)
+
+            overlay
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            #endif
+
             if !poets.isEmpty {
                 Section {
                     ForEach(poets) { poet in
@@ -79,10 +91,12 @@ struct SearchView: View {
         .listStyle(.inset)
         #endif
         .navigationTitle("Search")
+        #if !os(watchOS)
         .searchable(text: $query, prompt: Text("Poems and poets"))
         .overlay {
             overlay
         }
+        #endif
         .task(id: trimmedQuery) {
             await search(trimmedQuery)
         }

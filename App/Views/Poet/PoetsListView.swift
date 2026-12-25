@@ -22,6 +22,20 @@ struct PoetsListView: View {
     
     var body: some View {
         List {
+            #if os(watchOS)
+            if !poets.isEmpty {
+                TextField(text: $searchText, prompt: Text("Search poets")) {
+                    Text("Search poets")
+                }
+                .font(.customFont(style: .body))
+                .submitLabel(.search)
+            }
+
+            emptyStateView
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            #endif
+
             ForEach(filteredPoets) { poet in
                 NavigationLink {
                     PoetView(poetID: poet.id)
@@ -47,10 +61,12 @@ struct PoetsListView: View {
         .listStyle(.plain)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        #if !os(watchOS)
         .searchable(text: $searchText, prompt: Text("Search poets"))
         .overlay {
             emptyStateView
         }
+        #endif
         .task {
             if poets.isEmpty {
                 await getPoets()

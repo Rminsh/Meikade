@@ -108,6 +108,7 @@ struct PoemView: View {
                 emptyStateView
             }
             .toolbar {
+                #if !os(watchOS)
                 ToolbarItem {
                     if shareText != "" {
                         ShareLink(item: shareText) {
@@ -126,6 +127,7 @@ struct PoemView: View {
                         #endif
                     }
                 }
+                #endif
 
                 #if os(watchOS)
                 ToolbarItem(placement: .topBarTrailing) {
@@ -165,6 +167,7 @@ struct PoemView: View {
                 }
                 #endif
 
+                #if !os(watchOS)
                 if isRandom {
                     ToolbarItem {
                         Button {
@@ -178,6 +181,7 @@ struct PoemView: View {
                         #endif
                     }
                 }
+                #endif
 
                 #if os(iOS)
                 ToolbarItem(placement: .principal) {
@@ -233,6 +237,9 @@ struct PoemView: View {
                 poemVerses
             }
             poemNavigation
+            #if os(watchOS)
+            watchActions
+            #endif
             poemAnalysis
             poemDescription
             relatedPoems
@@ -244,6 +251,33 @@ struct PoemView: View {
         .listStyle(.plain)
         #endif
     }
+
+    #if os(watchOS)
+    @ViewBuilder
+    private var watchActions: some View {
+        if !shareText.isEmpty {
+            Section {
+                ShareLink(item: shareText) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+
+                if poem?.hasVerseAnalyses == true {
+                    verseExplanationsToggle
+                }
+
+                if isRandom {
+                    Button {
+                        show(currentType ?? poemType ?? .random())
+                    } label: {
+                        Label("Another random poem", systemImage: "shuffle")
+                    }
+                    .disabled(loading)
+                }
+            }
+            .font(.customFont(style: .body))
+        }
+    }
+    #endif
 
     var poemVerses: some View {
         Group {
