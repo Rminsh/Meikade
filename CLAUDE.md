@@ -47,7 +47,7 @@ repo:
     `Explore.swift`: the home feed (`ExploreSection`, `ExploreFeed`).
   - `Services/MeikadeService.swift`: the only place that talks to the network.
 - `App/Navigation/`: `Panel` lists the top-level sections. `MainView` shows one `TabView` with
-  `.sidebarAdaptable` on iOS 18+ and visionOS, and a `NavigationSplitView` on macOS and watchOS.
+  `.sidebarAdaptable` on iOS and visionOS, and a `NavigationSplitView` on macOS and watchOS.
   `Router` turns app links into screens.
 - Views own their state with `@State` and call `MeikadeService()` directly. There are no view models.
 
@@ -59,12 +59,18 @@ The old `/api/main/*` routes are legacy; use only `/api/v4`. In v4 a poet is a *
 (`/content/{id}`). `/content/{id}` carries only the first few verses: load the rest from
 `/content/{id}/verses`, which pages 20 at a time unless given `limit`. `ai_analize.ganjoor_analysis`
 on a content or a verse is its explanation. `next_content_id` and `previous_content_id` step through
-a book. `/content/search/verses` returns a server error. Avatars are relative paths; resolve them
-with `MeikadeMedia.url(for:)`.
+a book. `/content/search` ranks poems by popularity and also matches titles;
+`/content/search/verses` returns the matching lines, falls back to loosely related ones when nothing
+matches, and is ordered by ID. A burst of requests gets HTTP 429 (`limit_reached`). Avatars are
+relative paths; resolve them with `MeikadeMedia.url(for:)`. They are rate limited and sent without
+cache headers, so load them with `RemoteImage`, never `AsyncImage`.
 
 App links keep the original Meikade format: `page:/poet?id=P`, `page:/poet?id=P&catId=B` for a
 book, `page:/poet?id=P&poemId=C` for a poem. Book `10001` is Hafez's divination and routes to
 `HafezFaalView`, whose random ghazal IDs (2130 to 2624) are v4 content IDs.
+
+A screen gets its title from the row that opened it (`initialTitle`, `initialName`), so the toolbar
+is complete before the request returns. Pass them at every new call site.
 
 ## Right-to-left and Farsi
 
@@ -73,8 +79,12 @@ book, `page:/poet?id=P&poemId=C` for a poem. Book `10001` is Hafez's divination 
   to data). Rails use `.defaultScrollAnchor(.leading)` and `.id` on their item IDs.
 - System-provided strings such as `ContentUnavailableView.search` stay in English. Use
   `NoSearchResultsView` and our own catalog strings.
-- Navigation titles, tab labels and search fields get Vazirmatn from `UIKitAppearance`, which runs in
-  the app delegate. Calling UIKit from `MeikadeApp.init` instead resets the accent color to blue.
+- Navigation titles and tab labels get Vazirmatn from `UIKitAppearance`, which runs in the app
+  delegate. Tab labels need `UITabBarAppearance`; iOS 27 ignores `UITabBarItem.appearance()`.
+  Calling UIKit from `MeikadeApp.init` instead of the delegate resets the accent color to blue.
+- On iOS 27 a `.searchable` field is not inside a `UISearchBar`, so it needs
+  `.font(.customFont(style: .body))` right after `.searchable`. `ContentUnavailableView` ignores an
+  outer `.font`: set it on the title and description texts.
 
 ## Layout: iPhone SE, iPad and iPhone Duo
 
@@ -90,6 +100,15 @@ book, `page:/poet?id=P&poemId=C` for a poem. Book `10001` is Hafez's divination 
   it, check the outer display on the Duo and regular width on an iPad simulator, and say which poses
   were not checked.
 - Check the iPhone SE (375 x 667 pt) before merging a screen change.
+
+- Titles use `navigationTitle` and, on iOS 26+, `navigationSubtitle`. A custom `.principal` view
+  disappears during the push and pops back in afterwards.
+- `softScrollEdges()` at the app root covers every page. A sheet needs its own.
+- In a compact width `PoemView` keeps a single toolbar button so the title stays centred: the system
+  `ToolbarOverflowMenu` on iOS 27, a `Menu` before it. Add new poem actions to `menuActions`.
+  `ShareLink` does nothing inside `ToolbarOverflowMenu` (seen on iOS 27.3), so it uses `ShareSheet`.
+- Minimums are iOS 18, macOS 15, visionOS 2 and watchOS 10, so only the watch still needs a fallback
+  for iOS 18 era APIs. Zoom transitions go through `zoomSource` and `zoomDestination`.
 
 ## Accessibility
 
