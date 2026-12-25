@@ -82,7 +82,7 @@ struct BookSelectorView: View {
                         .fill(.book.gradient)
                         .frame(maxWidth: bookThickness, maxHeight: bookHeight)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: bookThickness))
+                .clipShape(.rect(cornerRadius: bookThickness))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .environment(\.colorScheme , .light)
                 
@@ -134,14 +134,12 @@ struct BookSelectorView: View {
                             if let x = fingerLocation?.x,
                                x >= 0,
                                x <= bookInnerWidth {
-                                DispatchQueue.main.async {
-                                    selectedPoemTemp = Int.random(in: 2130..<2625)
-                                    #if os(iOS)
-                                    HapticFeedback.shared.start(.soft)
-                                    #endif
-                                }
+                                selectedPoemTemp = Int.random(in: 2130..<2625)
                             }
                         }
+                        #if os(iOS)
+                        .sensoryFeedback(.impact(flexibility: .soft), trigger: selectedPoemTemp)
+                        #endif
                 }
                 .gesture(fingerDrag)
                 .environment(\.layoutDirection , .leftToRight)
